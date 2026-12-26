@@ -187,13 +187,24 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .overlay-next { font-weight: 700; opacity: 0.85; }
 
 /* wide screens: board on the left, panel as a side column */
-@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
-  .game { grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); gap: 12px 18px; }
+@media (min-width: 640px) and (min-aspect-ratio: 5/4) {
+  .game { grid-template-columns: minmax(0, 1fr) clamp(230px, 30vw, 330px); grid-template-rows: auto minmax(0, 1fr); gap: 8px 14px; }
   .topbar { grid-column: 1 / -1; }
-  .panel { grid-template-columns: 1fr; align-content: start; justify-items: center; padding: 18px; gap: 16px; }
-  .panel-secret { width: 170px; min-height: 270px; }
-  .panel-main { width: 100%; gap: 12px; }
+  .panel { grid-template-columns: 1fr; align-content: start; justify-items: center; padding: 14px; gap: 12px; overflow-y: auto; }
+  .panel-secret { width: clamp(70px, 24dvh, 170px); min-height: calc(clamp(70px, 24dvh, 170px) * 1.6); }
+  .panel-main { width: 100%; gap: 10px; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (min-height: 600px) {
+  .game { gap: 12px 18px; }
+  .panel { padding: 18px; gap: 16px; }
   .panel-status { font-size: 24px; }
+}
+/* short or narrow screens: keep the panel small so the board gets the room */
+@media (max-width: 420px), (max-height: 420px) {
+  .panel-status { font-size: 18px; }
+  .panel-secret { width: 68px; }
+  .btn { padding: 6px 12px; }
+  .mystery-label { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
