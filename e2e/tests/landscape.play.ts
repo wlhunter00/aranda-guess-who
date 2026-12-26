@@ -9,6 +9,8 @@ const LANDSCAPE = [
   // what is left of those once Safari's address bar and the notch insets are taken out
   { width: 750, height: 338 },
   { width: 720, height: 326 },
+  // and the strip above the home bar, which Playwright has no inset for
+  { width: 720, height: 313 },
 ];
 const QUESTION = 'Does your person have brown hair and wear glasses most days?';
 
