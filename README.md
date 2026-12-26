@@ -20,8 +20,15 @@ npm test             # rule tests
 npm run test:match   # two scripted clients play full matches against a local worker
 ```
 
-- `src/`: React client (board, card flips, screens). `src/sound.ts` plays the effects in `public/sounds/`, which `npm run sounds` regenerates.
+- `src/`: React client (board, card flips, screens).
 - `shared/`: code used by both client and server (`cards.ts`: decks per generation; `protocol.ts`: lobby messages).
 - `party/server.ts`: Cloudflare worker entry and the `Lobby` room (one Durable Object per lobby code, via PartyServer). It holds the game, and each player is only ever sent the view for their own seat, so the opponent's mystery card never reaches the browser before the result.
 - `party/game.ts`: the rules as pure functions (join, turns, questions and answers, final guess, rematch, leave), tested in `party/game.test.ts`.
 - `shared/protocol.ts`: the messages between client and lobby server, and how to connect.
+
+## Sounds
+
+- `public/sounds/`: twelve effects as mp3 (`flip`, `unflip`, `deal`, `select`, `question`, `yes`, `no`, `turn`, `reveal`, `win`, `lose`, `click`) and an optional 21 second music loop (`music.webm`, with `music.mp3` as fallback). About 500 KB in total, 120 KB without the music.
+- `src/sound.ts`: `play(name, rate?)`, `setMuted` / `useMuted`, `setMusic` / `useMusic`, `preloadSounds`. Nothing plays or starts the audio system until the first tap or key press; mute and the music choice are remembered. Music is off by default.
+- `sounds.html`: open `http://localhost:5173/sounds.html` under `npm run dev` to play every sound.
+- `npm run sounds` regenerates the files with `scripts/make_sounds.py` (needs Python with numpy and scipy, and ffmpeg). All sounds are synthesized; none are recordings.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Guess Who sounds</title>
+    <style>
+      body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: 20px; background: #14213d; color: #fff; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      p { margin: 0 0 16px; opacity: 0.75; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      button { font: inherit; padding: 14px 10px; border: 0; border-radius: 12px; background: #fca311; color: #14213d; font-weight: 700; cursor: pointer; text-align: left; }
+      button small { display: block; font-weight: 400; opacity: 0.8; }
+      button.toggle { background: #e5e5e5; }
+      button[aria-pressed='true'] { background: #7bd389; }
+      h2 { font-size: 16px; margin: 22px 0 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>Guess Who sounds</h1>
+    <p>Every sound the game ships, played through <code>src/sound.ts</code>. Nothing plays until you tap.</p>
+    <div class="grid" id="effects"></div>
+    <h2>Sequences</h2>
+    <div class="grid" id="sequences"></div>
+    <h2>Controls</h2>
+    <div class="grid" id="controls"></div>
+    <script type="module" src="/src/sound-demo.ts"></script>
+  </body>
+</html>
