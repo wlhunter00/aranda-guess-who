@@ -50,7 +50,7 @@ export function Practice({ onHome }: { onHome?: () => void }) {
     (id: string) => {
       if (picking) {
         if (!flipped.has(id)) {
-          play('click')
+          play('select')
           setGuess(id)
         }
         return
@@ -133,9 +133,11 @@ export function Practice({ onHome }: { onHome?: () => void }) {
             revealId={round.theirs}
             revealLabel="The hidden card"
           >
-            <button className="btn btn-primary" onClick={() => redeal()}>
-              Deal again
-            </button>
+            <div className="overlay-actions">
+              <button className="btn btn-primary" onClick={() => redeal()}>
+                Deal again
+              </button>
+            </div>
           </ResultOverlay>
         )}
       </AnimatePresence>

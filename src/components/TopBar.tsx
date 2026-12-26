@@ -1,5 +1,5 @@
 import { Logo } from './Logo'
-import { play, setMuted, useMuted } from '../sound'
+import { play, setMusic, setMuted, useMusic, useMuted } from '../sound'
 
 export function MuteButton() {
   const muted = useMuted()
@@ -21,6 +21,19 @@ export function MuteButton() {
   )
 }
 
+export function MusicButton() {
+  const on = useMusic()
+  return (
+    <button className={`icon-btn${on ? ' is-on' : ''}`} data-testid="music-toggle" aria-label={on ? 'Turn music off' : 'Turn music on'} aria-pressed={on} onClick={() => setMusic(!on)}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M9 17.5V6l10-2v11.5" />
+        <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" />
+        <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
+      </svg>
+    </button>
+  )
+}
+
 export function TopBar({ onHome, children }: { onHome?: () => void; children?: React.ReactNode }) {
   return (
     <header className="topbar">
@@ -28,6 +41,7 @@ export function TopBar({ onHome, children }: { onHome?: () => void; children?: R
         <Logo compact />
       </button>
       <div className="topbar-mid">{children}</div>
+      <MusicButton />
       <MuteButton />
     </header>
   )
