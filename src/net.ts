@@ -30,6 +30,8 @@ function playerId(): string {
   }
 }
 
+const LEAVE = JSON.stringify({ type: 'leave' } satisfies ClientMessage)
+
 export type Link = 'connecting' | 'open' | 'reconnecting'
 
 /** One socket for the lobby; the server pushes a full snapshot after every change. */
@@ -37,6 +39,7 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
   const [view, setView] = useState<LobbyView | null>(null)
   const [link, setLink] = useState<Link>('connecting')
   const socket = useRef<PartySocket | null>(null)
+  const leaving = useRef(false)
   const refused = useRef(onRefused)
   refused.current = onRefused
 
@@ -45,6 +48,7 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
     if (session.create) query.create = '1'
     const ws = new PartySocket({ host: location.host, party: PARTY, room: session.code, query })
     socket.current = ws
+    leaving.current = false
     let left = false
     const refuse = (code: ErrorCode | 'closed', message: string) => {
       if (left) return
@@ -65,10 +69,22 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
     })
     return () => {
       left = true
-      ws.close()
+      if (!leaving.current || ws.readyState === WebSocket.OPEN) return ws.close()
+      // Leaving while the link is down: hold the socket until it is back so the server hears it.
+      const giveUp = setTimeout(() => ws.close(), 20_000)
+      ws.addEventListener('open', () => {
+        clearTimeout(giveUp)
+        ws.send(LEAVE)
+        ws.close()
+      })
     }
   }, [session.code, session.create, session.name])
 
-  const send = useCallback((msg: ClientMessage) => socket.current?.send(JSON.stringify(msg)), [])
+  const send = useCallback((msg: ClientMessage) => {
+    const ws = socket.current
+    if (msg.type !== 'leave') return ws?.send(JSON.stringify(msg))
+    leaving.current = true
+    if (ws?.readyState === WebSocket.OPEN) ws.send(LEAVE)
+  }, [])
   return { view, link, send }
 }
