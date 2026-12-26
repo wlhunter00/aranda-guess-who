@@ -62,7 +62,7 @@ export function MysteryCard({ id, hidden = false, foil = false, className = '', 
       ref={ref}
       className={`mystery ${className}`}
       data-testid={testId}
-      data-card-id={hidden ? undefined : (id ?? undefined)}
+      data-card-id={id ?? undefined}
       onPointerMove={onPointer}
       onPointerLeave={rest}
       onPointerUp={(e) => e.pointerType !== 'mouse' && rest()}

@@ -19,6 +19,7 @@ export function GenerationPicker({ generation, wild, disabled = false, onChange 
             className={`gen-chip gen-${g}${g === generation ? ' is-active' : ''}`}
             whileTap={disabled ? undefined : { scale: 0.92 }}
             aria-pressed={g === generation}
+            data-testid={`generation-${g}`}
             disabled={disabled}
             onClick={() => {
               if (g === generation) return
@@ -33,6 +34,7 @@ export function GenerationPicker({ generation, wild, disabled = false, onChange 
       <label className={`switch${disabled ? ' is-disabled' : ''}`}>
         <input
           type="checkbox"
+          data-testid="wild-toggle"
           checked={wild}
           disabled={disabled}
           onChange={(e) => {
