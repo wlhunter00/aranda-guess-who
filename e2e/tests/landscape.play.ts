@@ -36,7 +36,7 @@ for (const generation of ['blue', 'red'] as const) {
     if (mover === guest) {
       // The guest's ask prompt, then hand the turn to the host so the guest gets a question to answer.
       await atEachSize('ask', game);
-      await ui.questionInput(guest.page).fill('Is it you?');
+      await ui.questionInput(guest.page).fill(QUESTION);
       await press(guest, ui.askQuestion(guest.page));
       await press(host, ui.answerNo(host.page));
       await expect(ui.endTurn(guest.page)).toBeVisible();
