@@ -52,7 +52,7 @@ export function GuessOverlay({ id, onConfirm, onCancel }: { id: string; onConfir
         <button className="btn btn-ghost" onClick={onCancel}>
           Back
         </button>
-        <button className="btn btn-primary" onClick={onConfirm} autoFocus data-testid="confirm-guess">
+        <button className="btn btn-primary" onClick={onConfirm} onKeyDown={(e) => e.repeat && e.preventDefault()} autoFocus data-testid="confirm-guess">
           It's {card.name}!
         </button>
       </div>
