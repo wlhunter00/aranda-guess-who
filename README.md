@@ -16,8 +16,12 @@ npm run dev          # client on http://localhost:5173 (proxies /parties to the 
 npm run dev:server   # Cloudflare worker (lobby server) on http://localhost:8787
 npm run build        # type-check and build the client into dist/
 npm start            # worker serving dist/ and the lobby server on one port
+npm test             # rule tests
+npm run test:match   # two scripted clients play full matches against a local worker
 ```
 
 - `src/`: React client (board, card flips, screens). `src/sound.ts` plays the effects in `public/sounds/`, which `npm run sounds` regenerates.
-- `shared/`: code used by both client and server (`cards.ts`: decks per generation).
-- `party/server.ts`: Cloudflare worker entry.
+- `shared/`: code used by both client and server (`cards.ts`: decks per generation; `protocol.ts`: lobby messages).
+- `party/server.ts`: Cloudflare worker entry and the `Lobby` room (one Durable Object per lobby code, via PartyServer). It holds the game, and each player is only ever sent the view for their own seat, so the opponent's mystery card never reaches the browser before the result.
+- `party/game.ts`: the rules as pure functions (join, turns, questions and answers, final guess, rematch, leave), tested in `party/game.test.ts`.
+- `shared/protocol.ts`: the messages between client and lobby server, and how to connect.

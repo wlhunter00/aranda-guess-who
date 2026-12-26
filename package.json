@@ -8,9 +8,10 @@
     "dev:server": "wrangler dev --port 8787",
     "build": "tsc --noEmit && vite build",
     "start": "wrangler dev --port 8787 --ip 0.0.0.0",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p party",
     "test": "vitest run",
-    "sounds": "node scripts/make_sounds.mjs"
+    "sounds": "node scripts/make_sounds.mjs",
+    "test:match": "vitest run --config party/match.config.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.0",

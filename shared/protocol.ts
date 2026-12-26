@@ -85,6 +85,7 @@ export type ErrorCode =
   | 'lobby_not_found'
   | 'lobby_exists'
   | 'lobby_full'
+  | 'replaced'
   | 'bad_request'
   | 'not_host'
   | 'not_your_turn'
@@ -113,7 +114,13 @@ export type ClientMessage =
   /** Give up the seat. While playing this forfeits the game. */
   | { type: 'leave' }
 
-export type ServerMessage = { type: 'state'; state: LobbyView } | { type: 'error'; code: ErrorCode; message: string }
+export type ServerMessage =
+  | { type: 'state'; state: LobbyView }
+  /**
+   * `fatal`: the server is done with this socket (bad code, lobby full, seat
+   * taken over by a newer socket). Close it and do not reconnect.
+   */
+  | { type: 'error'; code: ErrorCode; message: string; fatal?: boolean }
 
 // --- Connecting -----------------------------------------------------------
 //
@@ -131,8 +138,10 @@ export type ServerMessage = { type: 'state'; state: LobbyView } | { type: 'error
 // same playerId takes the same seat back (`create=1` is ignored for a player
 // who is already seated, so a creator's socket can reconnect unchanged).
 //
-// After a refusal the server sends one `error` message and closes with one of
-// the codes below; stop the socket's auto-reconnect when you see them.
+// A refusal arrives as one `error` message with `fatal: true`. The client
+// must then close the socket itself and stop auto-reconnect: the server also
+// tries to close with one of the codes below, but that close is not
+// guaranteed to arrive.
 
 export const PARTY = 'lobby'
 export const lobbySocketPath = (code: string) => `/parties/${PARTY}/${code}`
