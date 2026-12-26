@@ -74,13 +74,13 @@ export function Lobby({ view, link, send, onLeave }: Props) {
           <button
             className="btn btn-primary btn-big"
             data-testid="start-game"
-            disabled={!opponent}
+            disabled={!opponent?.connected}
             onClick={() => {
               play('click')
               send({ type: 'start' })
             }}
           >
-            {opponent ? 'Start the game' : 'Waiting for player 2'}
+            {!opponent ? 'Waiting for player 2' : opponent.connected ? 'Start the game' : `${opponent.name} is away`}
           </button>
         ) : (
           <p className="center-note">Waiting for {view.players.host?.name ?? 'the host'} to start…</p>
