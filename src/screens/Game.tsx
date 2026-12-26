@@ -33,6 +33,8 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   const [revealing, setRevealing] = useState(() => game.log.length === 0 && game.myFlipped.length === 0 && !result)
   const [picking, setPicking] = useState(false)
   const [guess, setGuess] = useState<string | null>(null)
+  // Moves are not queued while the link is down, so the controls that send one wait for it.
+  const online = link === 'open'
   const [question, setQuestion] = useState('')
   const [rematchAsked, setRematchAsked] = useState(false)
 
@@ -100,6 +102,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   )
 
   const ask = () => {
+    if (!online) return
     play('question')
     send({ type: 'ask', text: question.trim() || undefined })
     setQuestion('')
@@ -130,7 +133,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
           }}
         >
           <input data-testid="question-input" value={question} maxLength={MAX_QUESTION_LENGTH} placeholder="Type it, or ask out loud" aria-label="Your question" enterKeyHint="send" autoComplete="off" onChange={(e) => setQuestion(e.target.value)} />
-          <button className="btn btn-primary" data-testid="ask-question">
+          <button className="btn btn-primary" data-testid="ask-question" disabled={!online}>
             Ask
           </button>
         </form>
@@ -170,6 +173,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
           <button
             className="btn btn-primary"
             data-testid="end-turn"
+            disabled={!online}
             onClick={() => {
               play('click')
               send({ type: 'endTurn' })
@@ -188,10 +192,10 @@ export function Game({ view, game, link, send, onLeave }: Props) {
         <p className="panel-status">{game.question?.text ? asked : `${theirName} asked you out loud.`}</p>
         <p className="panel-sub">Answer for your mystery card.</p>
         <div className="panel-actions">
-          <button className="btn btn-yes" data-testid="answer-yes" onClick={() => send({ type: 'answer', yes: true })}>
+          <button className="btn btn-yes" data-testid="answer-yes" disabled={!online} onClick={() => send({ type: 'answer', yes: true })}>
             Yes
           </button>
-          <button className="btn btn-no" data-testid="answer-no" onClick={() => send({ type: 'answer', yes: false })}>
+          <button className="btn btn-no" data-testid="answer-no" disabled={!online} onClick={() => send({ type: 'answer', yes: false })}>
             No
           </button>
         </div>
@@ -257,6 +261,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
             id={guess}
             onCancel={() => setGuess(null)}
             onConfirm={() => {
+              if (!online) return
               send({ type: 'guess', cardId: guess })
               setPicking(false)
             }}
@@ -265,7 +270,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
         {result && (
           <ResultOverlay key="result" won={won} title={won ? 'You win!' : 'You lose'} detail={detail} revealId={theirSecret} revealLabel={`${theirName}'s card`}>
             {me === 'host' ? (
-              <GenerationPicker generation={view.settings.generation} wild={view.settings.wildCards} onChange={(next) => send({ type: 'configure', settings: { generation: next.generation, wildCards: next.wild } })} />
+              <GenerationPicker generation={view.settings.generation} wild={view.settings.wildCards} disabled={!online} onChange={(next) => send({ type: 'configure', settings: { generation: next.generation, wildCards: next.wild } })} />
             ) : (
               <p className="overlay-next">
                 Next game: {GENERATION_LABEL[view.settings.generation]}
@@ -279,7 +284,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
               <button
                 className="btn btn-primary"
                 data-testid="rematch"
-                disabled={rematchAsked || !opponent}
+                disabled={rematchAsked || !opponent || !online}
                 onClick={() => {
                   play('click')
                   setRematchAsked(true)

@@ -67,14 +67,14 @@ export function Lobby({ view, link, send, onLeave }: Props) {
         <GenerationPicker
           generation={view.settings.generation}
           wild={view.settings.wildCards}
-          disabled={!host}
+          disabled={!host || link !== 'open'}
           onChange={(next) => send({ type: 'configure', settings: { generation: next.generation, wildCards: next.wild } })}
         />
         {host ? (
           <button
             className="btn btn-primary btn-big"
             data-testid="start-game"
-            disabled={!opponent?.connected}
+            disabled={!opponent?.connected || link !== 'open'}
             onClick={() => {
               play('click')
               send({ type: 'start' })
