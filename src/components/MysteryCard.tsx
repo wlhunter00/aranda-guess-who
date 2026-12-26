@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { CARDS } from '../../shared/cards'
+import { CardBack } from '../theme'
 
 interface Props {
   id: string | null
@@ -62,7 +63,7 @@ export function MysteryCard({ id, hidden = false, foil = false, className = '', 
       ref={ref}
       className={`mystery ${className}`}
       data-testid={testId}
-      data-card-id={hidden ? undefined : (id ?? undefined)}
+      data-card-id={id ?? undefined}
       onPointerMove={onPointer}
       onPointerLeave={rest}
       onPointerUp={(e) => e.pointerType !== 'mouse' && rest()}
@@ -76,7 +77,7 @@ export function MysteryCard({ id, hidden = false, foil = false, className = '', 
             {foil && <motion.span className="mystery-foil" style={{ backgroundPosition: shine }} />}
           </div>
           <div className="mystery-back" aria-hidden>
-            <span>?</span>
+            <CardBack />
           </div>
         </motion.div>
       </motion.div>
