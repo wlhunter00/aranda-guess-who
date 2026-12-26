@@ -8,7 +8,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if !store.inLobby {
-                HomeScreen()
+                NavigationStack { HomeScreen() }
             } else if let view = store.view {
                 switch view.phase {
                 case .lobby:
