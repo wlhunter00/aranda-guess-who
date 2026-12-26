@@ -25,6 +25,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   const them = otherSeat(me)
   const opponent = view.players[them]
   const theirName = opponent?.name ?? 'Your opponent'
+  const themInline = opponent?.name ?? 'your opponent'
   const myTurn = game.turn === me
   const { step, result } = game
 
@@ -124,7 +125,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   } else if (myTurn && step === 'ask') {
     body = (
       <>
-        <p className="panel-status">Ask {theirName} a yes or no question.</p>
+        <p className="panel-status">Ask {themInline} a yes or no question.</p>
         <form
           className="ask-row"
           onSubmit={(e) => {
@@ -155,7 +156,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   } else if (myTurn && step === 'answer') {
     body = (
       <>
-        <p className="panel-status">Waiting for {theirName} to answer…</p>
+        <p className="panel-status">Waiting for {themInline} to answer…</p>
         <p className="panel-sub">{asked}</p>
       </>
     )
@@ -229,7 +230,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
         <span className={`pill turn-pill${myTurn ? ' is-you' : ''}`} data-testid="turn-indicator" data-turn={myTurn ? 'you' : 'opponent'} data-step={step}>
           {myTurn ? 'Your turn' : `${theirName}'s turn`}
         </span>
-        {link === 'reconnecting' ? <span className="pill">Reconnecting…</span> : opponent && !opponent.connected && <span className="pill">{theirName} is away</span>}
+        {link === 'reconnecting' ? <span className="pill status-pill">Reconnecting…</span> : opponent && !opponent.connected && <span className="pill status-pill">{theirName} is away</span>}
       </TopBar>
       <div className="game-body" inert={blocked}>
         <Board cards={game.cards} flipped={flipped} round={game.round} picking={picking} onPress={press} />
