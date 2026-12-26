@@ -48,7 +48,7 @@ p { margin: 0; }
   padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 .game { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
-.topbar { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.topbar { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .topbar-logo { flex: none; background: none; border: 0; padding: 0; height: 40px; cursor: pointer; }
 .topbar-logo:disabled { cursor: default; }
 .topbar-mid { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
@@ -56,6 +56,7 @@ p { margin: 0; }
 .logo-compact { height: 40px; width: auto; }
 .logo-sub { font: 700 22px var(--text); letter-spacing: 0.18em; text-transform: uppercase; fill: var(--on-table); }
 .pill { padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 15px; white-space: nowrap; }
+.icon-btn.is-on { background: var(--accent); color: var(--accent-ink); }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.28); cursor: pointer; flex: none; }
 
 /* board */
@@ -144,7 +145,7 @@ p { margin: 0; }
 /* home and lobby */
 .home, .lobby { display: flex; flex-direction: column; align-items: center; gap: 14px; overflow-y: auto; }
 .home { justify-content: safe center; }
-.home-mute { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+.home-mute { display: flex; gap: 10px; position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
 .home-logo { width: min(86vw, 440px, 60dvh); flex: none; }
 .lobby .topbar { align-self: stretch; }
 .lobby .card-panel { margin: auto 0; }

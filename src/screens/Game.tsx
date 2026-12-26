@@ -66,7 +66,8 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   const first = useRef(true)
   useEffect(() => {
     if (first.current) return
-    if (myMove) play('turn')
+    if (myMove) play(myTurn ? 'turn' : 'question')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myMove])
   useEffect(() => {
     if (first.current) return
@@ -80,7 +81,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
     (id: string) => {
       if (picking) {
         if (!flipped.has(id)) {
-          play('click')
+          play('select')
           setGuess(id)
         }
         return
@@ -99,7 +100,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   )
 
   const ask = () => {
-    play('click')
+    play('question')
     send({ type: 'ask', text: question.trim() || undefined })
     setQuestion('')
   }

@@ -50,7 +50,7 @@ export function Practice({ onHome }: { onHome?: () => void }) {
     (id: string) => {
       if (picking) {
         if (!flipped.has(id)) {
-          play('click')
+          play('select')
           setGuess(id)
         }
         return

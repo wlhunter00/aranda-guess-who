@@ -3,7 +3,7 @@ export function Logo({ subtitle, compact = false }: { subtitle?: string; compact
   const lines = compact ? ['Guess Who?'] : ['Aranda', 'Guess Who?']
   const height = compact ? 92 : 190
   return (
-    <svg className={compact ? 'logo logo-compact' : 'logo'} viewBox={`0 0 520 ${height + (subtitle ? 34 : 0)}`} role="img" aria-label="Aranda Guess Who">
+    <svg className={compact ? 'logo logo-compact' : 'logo'} viewBox={compact ? '72 0 376 92' : `0 0 520 ${height + (subtitle ? 34 : 0)}`} role="img" aria-label="Aranda Guess Who">
       <defs>
         <linearGradient id="logo-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--logo-hi)" />

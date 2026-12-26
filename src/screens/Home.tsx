@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { CODE_LENGTH, MAX_NAME_LENGTH, isValidCode, normalizeCode } from '../../shared/protocol'
 import { Logo } from '../components/Logo'
-import { MuteButton } from '../components/TopBar'
+import { MusicButton, MuteButton } from '../components/TopBar'
 import { play } from '../sound'
 import { useTheme } from '../theme'
 
@@ -23,6 +23,7 @@ export function Home({ name, onName, error, onCreate, onJoin, onPractice }: Prop
   return (
     <div className="screen home">
       <div className="home-mute">
+        <MusicButton />
         <MuteButton />
       </div>
       <motion.div className="home-logo" initial={{ scale: 0.7, opacity: 0, rotate: -4 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 13 }}>
