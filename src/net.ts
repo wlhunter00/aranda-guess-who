@@ -38,21 +38,23 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
     if (session.create) query.create = '1'
     const ws = new PartySocket({ host: location.host, party: PARTY, room: session.code, query })
     socket.current = ws
-    let error: { code: ErrorCode; message: string } | null = null
     let left = false
+    const refuse = (code: ErrorCode | 'closed', message: string) => {
+      if (left) return
+      left = true
+      ws.close()
+      refused.current(code, message)
+    }
     ws.addEventListener('open', () => setLink('open'))
     ws.addEventListener('message', (e) => {
       const msg = JSON.parse(e.data as string) as ServerMessage
       if (msg.type === 'state') setView(msg.state)
-      else error = msg
+      else if (msg.fatal) refuse(msg.code, msg.message)
     })
     ws.addEventListener('close', (e) => {
       if (left) return
-      if (isFinalClose(e.code)) {
-        left = true
-        ws.close()
-        refused.current(error?.code ?? 'closed', error?.message ?? 'The connection was closed.')
-      } else setLink('reconnecting')
+      if (isFinalClose(e.code)) refuse('closed', 'The connection was closed.')
+      else setLink('reconnecting')
     })
     return () => {
       left = true
