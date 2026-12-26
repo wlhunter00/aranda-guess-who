@@ -78,16 +78,16 @@ export function ResultOverlay({ won, title, detail, revealId, revealLabel, child
     return () => clearTimeout(t)
   }, [won])
   return (
-    <motion.div className={`overlay result ${won ? 'is-win' : 'is-lose'}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-label={title}>
+    <motion.div className={`overlay result ${won ? 'is-win' : 'is-lose'}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-label={title} data-testid="result" data-result={won ? 'win' : 'lose'}>
       {won && <Confetti />}
       <motion.h2 className="result-title" initial={{ scale: 0.4, opacity: 0, rotate: -6 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 11 }}>
         {title}
       </motion.h2>
       <p className="overlay-hint">{detail}</p>
       <motion.div className="reveal-card" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...pop, delay: 0.15 }}>
-        <MysteryCard id={revealId} hidden={!shown} foil label={revealLabel} />
+        <MysteryCard id={revealId} hidden={!shown} foil label={revealLabel} testId="opponent-card" />
       </motion.div>
-      <div className="overlay-actions">{children}</div>
+      <div className="overlay-foot">{children}</div>
     </motion.div>
   )
 }

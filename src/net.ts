@@ -1,0 +1,65 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import PartySocket from 'partysocket'
+import { PARTY, isFinalClose, type ClientMessage, type ErrorCode, type LobbyView, type ServerMessage } from '../shared/protocol'
+
+export interface Session {
+  code: string
+  create: boolean
+  name: string
+}
+
+/** Per tab, so two tabs of one browser are two players; survives a reload. */
+function playerId(): string {
+  const KEY = 'agw:playerId'
+  try {
+    let id = sessionStorage.getItem(KEY)
+    if (!id) {
+      id = crypto.randomUUID()
+      sessionStorage.setItem(KEY, id)
+    }
+    return id
+  } catch {
+    return crypto.randomUUID()
+  }
+}
+
+export type Link = 'connecting' | 'open' | 'reconnecting'
+
+/** One socket for the lobby; the server pushes a full snapshot after every change. */
+export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed', message: string) => void) {
+  const [view, setView] = useState<LobbyView | null>(null)
+  const [link, setLink] = useState<Link>('connecting')
+  const socket = useRef<PartySocket | null>(null)
+  const refused = useRef(onRefused)
+  refused.current = onRefused
+
+  useEffect(() => {
+    const query: Record<string, string> = { playerId: playerId(), name: session.name }
+    if (session.create) query.create = '1'
+    const ws = new PartySocket({ host: location.host, party: PARTY, room: session.code, query })
+    socket.current = ws
+    let error: { code: ErrorCode; message: string } | null = null
+    let left = false
+    ws.addEventListener('open', () => setLink('open'))
+    ws.addEventListener('message', (e) => {
+      const msg = JSON.parse(e.data as string) as ServerMessage
+      if (msg.type === 'state') setView(msg.state)
+      else error = msg
+    })
+    ws.addEventListener('close', (e) => {
+      if (left) return
+      if (isFinalClose(e.code)) {
+        left = true
+        ws.close()
+        refused.current(error?.code ?? 'closed', error?.message ?? 'The connection was closed.')
+      } else setLink('reconnecting')
+    })
+    return () => {
+      left = true
+      ws.close()
+    }
+  }, [session.code, session.create, session.name])
+
+  const send = useCallback((msg: ClientMessage) => socket.current?.send(JSON.stringify(msg)), [])
+  return { view, link, send }
+}
