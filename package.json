@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p party",
     "test": "vitest run",
     "sounds": "python3 scripts/make_sounds.py",
+    "og": "node scripts/make_og.mjs",
     "test:match": "vitest run --config party/match.config.ts"
   },
   "dependencies": {
