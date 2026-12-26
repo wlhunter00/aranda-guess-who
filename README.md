@@ -3,7 +3,21 @@ Online 1v1 Guess Who with the Aranda family cards
 
 ## Card assets
 
-- `cards/<batch>/<name>.jpg`: one 360x460 portrait per card, for the grey, red, yellow and blue batches (24 each) and the two wild cards (Will, Lenox).
-- `cards/cards.json`: id, display name and image path of every card, per batch, in printed order.
+- `public/cards/<batch>/<name>.jpg`: one 360x460 portrait per card, for the grey, red, yellow and blue batches (24 each) and the two wild cards (Will, Lenox).
+- `public/cards/cards.json`: id, display name and image path of every card, per batch, in printed order.
 - `source/`: the original card-sheet PDFs.
-- `scripts/extract_cards.py`: regenerates `cards/` from the PDFs.
+- `scripts/extract_cards.py`: regenerates `public/cards/` from the PDFs.
+
+## Running it
+
+```
+npm install
+npm run dev          # client on http://localhost:5173 (proxies /parties to the worker)
+npm run dev:server   # Cloudflare worker (lobby server) on http://localhost:8787
+npm run build        # type-check and build the client into dist/
+npm start            # worker serving dist/ and the lobby server on one port
+```
+
+- `src/`: React client (board, card flips, screens). `src/sound.ts` plays the effects in `public/sounds/`, which `npm run sounds` regenerates.
+- `shared/`: code used by both client and server (`cards.ts`: decks per generation).
+- `party/server.ts`: Cloudflare worker entry.
