@@ -1,0 +1,14 @@
+body { margin: 0; }
+.og {
+  position: relative; width: 1200px; height: 630px; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, var(--table-hi), var(--table) 48%, var(--table-lo));
+}
+.og-card {
+  position: absolute; width: 180px; margin: 0; padding: 8px 8px 0; box-sizing: border-box;
+  background: var(--cream); border-radius: 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+.og-card img { display: block; width: 100%; aspect-ratio: 36 / 46; object-fit: cover; border-radius: 9px; border: 4px solid var(--table); box-sizing: border-box; }
+.og-card figcaption { font: 700 27px/40px var(--text); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; color: var(--ink); }
+.og-title { position: absolute; inset: 14px 0 auto; display: flex; flex-direction: column; align-items: center; }
+.og-title svg { height: 285px; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)); }
+.og-title p { margin: 0; font: 700 34px var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 8px rgba(0, 0, 0, 0.6); }
