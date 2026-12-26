@@ -50,6 +50,8 @@ class Client {
   view!: LobbyView
   errors: string[] = []
   fatal: string | null = null
+  /** True once the current socket has received its first snapshot. */
+  synced = false
   /** Every raw frame received, to check nothing secret was ever sent. */
   frames: string[] = []
   private ws!: WebSocket
@@ -63,12 +65,17 @@ class Client {
 
   connect(create = false): this {
     const query = new URLSearchParams({ playerId: this.playerId, name: this.label, ...(create ? { create: '1' } : {}) })
+    this.synced = false
     this.ws = new WebSocket(`${SERVER}${lobbySocketPath(this.code)}?${query}`)
-    this.ws.addEventListener('message', (event) => {
+    const ws = this.ws
+    ws.addEventListener('message', (event) => {
+      if (ws !== this.ws) return
       this.frames.push(String(event.data))
       const msg = JSON.parse(String(event.data)) as ServerMessage
-      if (msg.type === 'state') this.view = msg.state
-      else {
+      if (msg.type === 'state') {
+        this.view = msg.state
+        this.synced = true
+      } else {
         this.errors.push(msg.code)
         if (msg.fatal) {
           this.fatal = msg.code
@@ -238,7 +245,7 @@ test('two scripted clients play a full match, reconnect, and rematch', async () 
   guest.drop()
   await host.until('guest offline', () => host.view.players.guest?.connected === false)
   guest.connect()
-  await guest.until('guest back', () => guest.view.players.guest?.connected === true)
+  await guest.until('guest back', () => guest.synced && guest.view.players.guest?.connected === true)
   await host.until('guest online', () => host.view.players.guest?.connected === true)
   expect(guest.view.you).toBe('guest')
   expect(guest.view.phase).toBe('playing')
