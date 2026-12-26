@@ -54,6 +54,7 @@ body::after, .table-surface::after { background-image: var(--grain); opacity: 0.
 
 /* wild cards on the board: the black and gold of the wild card sheet */
 .tile.is-wild .tile-face { background: #0b0b0d; box-shadow: inset 0 0 0 0.012em var(--gold), 0 0.025em 0 rgba(0, 0, 0, 0.28), 0 0.06em 0.12em rgba(0, 0, 0, 0.3); }
+.tile.is-wild.is-pickable .tile-face { box-shadow: 0 0 0 0.03em var(--accent), 0 0.06em 0.12em rgba(0, 0, 0, 0.3); }
 .tile.is-wild .tile-name { color: #fff; }
 .tile.is-wild .tile-face::after {
   content: ''; position: absolute; top: -0.03em; right: -0.03em; width: 0.17em; height: 0.17em;
