@@ -1,7 +1,7 @@
 """Crop the individual portraits out of the photographed card sheets.
 
 Usage: python3 scripts/extract_cards.py source/guess-who-aranda.pdf source/wild-card-mystery-cards.pdf
-Writes cards/<batch>/<slug>.jpg and cards/cards.json (needs pymupdf, pillow, numpy, opencv-python-headless)
+Writes public/cards/<batch>/<slug>.jpg and public/cards/cards.json (needs pymupdf, pillow, numpy, opencv-python-headless)
 """
 import sys, json, io, re, os
 import numpy as np, cv2, pymupdf
@@ -97,16 +97,16 @@ def main(main_pdf, wild_pdf):
         cols, cells = find_cells(img, ASPECTS[batch])
         assert len(cols)==4 and len(cells)==12, (pi, len(cols), len(cells))
         # cells are column-major; names are row-major
-        os.makedirs(f'cards/{batch}', exist_ok=True)
+        os.makedirs(f'public/cards/{batch}', exist_ok=True)
         for ci,(x0,y0,x1,y1) in enumerate(cells):
             c, r = divmod(ci, 3)
             name = names[r*4+c]
             inset = int((x1-x0)*0.025)
             crop = img[y0+inset:min(y1-inset, img.shape[0]), x0+inset:x1-inset]
             sid = slug(name)
-            finish(crop).save(f'cards/{batch}/{sid}.jpg', quality=88)
+            finish(crop).save(f'public/cards/{batch}/{sid}.jpg', quality=88)
             cards[batch].append((r*4+c + 12*(pi%2), {'id': f'{batch}:{sid}', 'name': name, 'img': f'cards/{batch}/{sid}.jpg'}))
-    wd = pymupdf.open(wild_pdf); os.makedirs('cards/wild', exist_ok=True)
+    wd = pymupdf.open(wild_pdf); os.makedirs('public/cards/wild', exist_ok=True)
     seen=[]
     for im in wd[0].get_images():
         if im[2] < 400 and im[0] not in seen: seen.append(im[0])
@@ -121,9 +121,9 @@ def main(main_pdf, wild_pdf):
         g = a.max(2); rowsb = np.where((g>120).mean(1) > 0.5)[0]; colsb = np.where((g>120).mean(0) > 0.5)[0]
         a = a[rowsb.min():rowsb.max()+1, colsb.min():colsb.max()+1]
         hh = int(a.shape[1]/ASPECT); m = int(a.shape[1]*0.035)
-        finish(a[m:hh-m, m:-m]).save(c['img'], quality=90)
+        finish(a[m:hh-m, m:-m]).save('public/' + c['img'], quality=90)
     out = {b: [c for _, c in sorted(v, key=lambda t: t[0])] for b, v in cards.items()}
     
-    json.dump(out, open('cards/cards.json','w'), indent=1)
+    json.dump(out, open('public/cards/cards.json','w'), indent=1)
 
 if __name__ == '__main__': main(*sys.argv[1:3])
