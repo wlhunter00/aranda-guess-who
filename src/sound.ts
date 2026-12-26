@@ -85,7 +85,6 @@ function restoreAudio() {
   if (!unlocked) return
   const ctx = Howler.ctx as AudioContext | undefined
   if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {})
-  syncMusic()
 }
 
 const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown', 'click'] as const
