@@ -7,6 +7,8 @@ const baseURL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './tests',
+  // Not *.spec.ts or *.test.ts, so the root Vitest run does not pick these up.
+  testMatch: '**/*.play.ts',
   outputDir: './test-results',
   timeout: 120_000,
   expect: { timeout: 15_000 },
