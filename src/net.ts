@@ -32,6 +32,9 @@ function playerId(): string {
 
 const LEAVE = JSON.stringify({ type: 'leave' } satisfies ClientMessage)
 
+/** Leaves still waiting for their link, by lobby code; coming back to that lobby cancels the leave. */
+const pendingLeaves = new Map<string, () => void>()
+
 export type Link = 'connecting' | 'open' | 'reconnecting'
 
 /** One socket for the lobby; the server pushes a full snapshot after every change. */
@@ -44,6 +47,7 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
   refused.current = onRefused
 
   useEffect(() => {
+    pendingLeaves.get(session.code)?.()
     const query: Record<string, string> = { playerId: playerId(), name: session.name }
     if (session.create) query.create = '1'
     const ws = new PartySocket({ host: location.host, party: PARTY, room: session.code, query })
@@ -71,11 +75,16 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
       left = true
       if (!leaving.current || ws.readyState === WebSocket.OPEN) return ws.close()
       // Leaving while the link is down: hold the socket until it is back so the server hears it.
-      const giveUp = setTimeout(() => ws.close(), 20_000)
-      ws.addEventListener('open', () => {
+      const stop = () => {
         clearTimeout(giveUp)
-        ws.send(LEAVE)
         ws.close()
+        pendingLeaves.delete(session.code)
+      }
+      const giveUp = setTimeout(stop, 20_000)
+      pendingLeaves.set(session.code, stop)
+      ws.addEventListener('open', () => {
+        ws.send(LEAVE)
+        stop()
       })
     }
   }, [session.code, session.create, session.name])
