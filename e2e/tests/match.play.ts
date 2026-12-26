@@ -1,54 +1,6 @@
-import type { TestInfo } from '@playwright/test';
-import { describeLeaks, findLeaks } from '../lib/leak';
+import { expectSecretHidden, setPhase, shots } from '../lib/checks';
 import { expect, test, type Player } from '../lib/players';
 import { boardIds, cardRef, expectFitsScreen, finalGuess, flip, ownSecret, press, questionTurn, ui, waitForTurn } from '../lib/ui';
-
-const count = (text: string, token: string) => text.split(token).length - 1;
-
-/** Nothing `viewer` received or rendered during `phase` may identify `secret`. */
-async function expectSecretHidden(viewer: Player, round: number, secret: string, viewerSecret: string, board: string[]) {
-  const phase = `r${round}:hidden`;
-  await viewer.rec.settle();
-  const records = viewer.rec.during(phase);
-  expect(records.filter((r) => r.kind === 'ws').length, `${viewer.who} received server messages during ${phase}`).toBeGreaterThan(0);
-  if (secret === viewerSecret) return; // both dealt the same card: it is on the viewer's screen anyway
-
-  const wire = records.filter((r) => r.kind !== 'dom');
-  const leaks = findLeaks(wire, {
-    secret: cardRef(secret),
-    board: board.map(cardRef),
-    // A late snapshot of an earlier, finished round carries that round's revealed cards.
-    allow: (r) => r.kind === 'ws' && roundOf(r.text) !== null && roundOf(r.text) !== round,
-  });
-  expect(leaks, `opponent's secret reached ${viewer.who}:\n${describeLeaks(leaks)}`).toEqual([]);
-
-  // Rendered page: the secret card may appear as a board tile, but no more often than any
-  // other tile does.
-  const others = board.filter((c) => c !== secret && c !== viewerSecret);
-  for (const dom of records.filter((r) => r.kind === 'dom')) {
-    const usual = Math.max(...others.map((c) => count(dom.text, c)));
-    expect(count(dom.text, secret), `${viewer.who} page at ${dom.source} shows the opponent's card`).toBeLessThanOrEqual(usual);
-  }
-}
-
-function roundOf(text: string): number | null {
-  try {
-    const round = JSON.parse(text)?.state?.game?.round;
-    return typeof round === 'number' ? round : null;
-  } catch {
-    return null;
-  }
-}
-
-async function shots(info: TestInfo, label: string, ...players: Player[]) {
-  for (const p of players) {
-    const path = info.outputPath('screenshots', `${label}-${p.who}.png`);
-    await p.page.screenshot({ path });
-    await info.attach(`${label}-${p.who}`, { path, contentType: 'image/png' });
-  }
-}
-
-const setPhase = (phase: string, ...players: Player[]) => players.forEach((p) => (p.rec.phase = phase));
 
 test('host and guest play a full match, then a rematch', async ({ host, guest }, info) => {
   // --- Lobby: host creates, guest joins by link --------------------------------------
