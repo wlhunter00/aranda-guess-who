@@ -1,0 +1,65 @@
+/*
+ * Theme tokens, one block per generation, colours sampled from the printed sheets in source/.
+ * Set `data-gen` on <html> for the whole table, or `data-theme` on any element to theme a subtree
+ * (`data-theme='wild'` is the black and gold look of the wild card sheet).
+ * Keep in step with themes.ts: themes.test.ts fails when the two disagree.
+ */
+@property --table { syntax: '<color>'; inherits: true; initial-value: #2f5fae; }
+@property --table-hi { syntax: '<color>'; inherits: true; initial-value: #4a7fd0; }
+@property --table-lo { syntax: '<color>'; inherits: true; initial-value: #173b7c; }
+
+:root {
+  --ink: #1d1b2b;
+  --cream: #fbf3df;
+  --display: 'Fredoka', 'Lilita One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif;
+  --text: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --gold: #ffc531;
+  --gold-hi: #fff0a8;
+  --gold-lo: #e8930c;
+  transition: --table 0.6s, --table-hi 0.6s, --table-lo 0.6s;
+}
+
+:root, [data-theme='blue'], :root[data-gen='blue'] {
+  --table: #2f5fae; --table-hi: #4a7fd0; --table-lo: #173b7c;
+  --on-table: #ffffff; --deco: rgba(255, 255, 255, 0.07); --dash: rgba(255, 255, 255, 0.9);
+  --logo: #6cb8f2; --logo-hi: #d6efff; --logo-lo: #2f7fd6; --logo-outline: #0f2a5c; --logo-rim: #5b8fd6;
+  --star: #ffc531; --star-hi: #fff0a8; --star-ink: #0f2a5c;
+  --accent: #ffd23f; --accent-ink: #1d1b2b;
+  --plate: #23498f; --plate-ink: #ffffff;
+}
+[data-theme='grey'], :root[data-gen='grey'] {
+  --table: #4b4649; --table-hi: #625c60; --table-lo: #2c282b;
+  --on-table: #ffffff; --deco: rgba(255, 255, 255, 0.06); --dash: rgba(255, 255, 255, 0.9);
+  --logo: #b9bac2; --logo-hi: #f4f4f7; --logo-lo: #7c7d88; --logo-outline: #1f1c1f; --logo-rim: #6f696d;
+  --star: #b4b5bd; --star-hi: #f4f4f7; --star-ink: #1f1c1f;
+  --accent: #ffd23f; --accent-ink: #1d1b2b;
+  --plate: #3a3538; --plate-ink: #ffffff;
+}
+[data-theme='red'], :root[data-gen='red'] {
+  --table: #dc484a; --table-hi: #ee6461; --table-lo: #a92a30;
+  --on-table: #ffffff; --deco: rgba(255, 255, 255, 0.08); --dash: rgba(255, 255, 255, 0.9);
+  --logo: #ee3d38; --logo-hi: #ff9a8f; --logo-lo: #b3161b; --logo-outline: #4a0d12; --logo-rim: #ffffff;
+  --star: #ffd23f; --star-hi: #fff3b0; --star-ink: #4a0d12;
+  --accent: #ffd23f; --accent-ink: #1d1b2b;
+  --plate: #b8292f; --plate-ink: #ffffff;
+}
+[data-theme='yellow'], :root[data-gen='yellow'] {
+  --table: #efcf62; --table-hi: #f8e08a; --table-lo: #d7a934;
+  --on-table: #3a2606; --deco: rgba(138, 61, 0, 0.09); --dash: rgba(255, 255, 255, 0.95);
+  --logo: #ffc928; --logo-hi: #fff3b0; --logo-lo: #f59a0c; --logo-outline: #8a3d00; --logo-rim: #fff6d8;
+  --star: #fff0a0; --star-hi: #ffffff; --star-ink: #8a3d00;
+  --accent: #d9482b; --accent-ink: #ffffff;
+  --plate: #f3c63f; --plate-ink: #2a1e05;
+}
+[data-theme='wild'] {
+  --table: #0b0b0d; --table-hi: #1b1b20; --table-lo: #000000;
+  --on-table: #ffffff; --deco: rgba(255, 255, 255, 0.05); --dash: rgba(255, 255, 255, 0.9);
+  --logo: #6f7078; --logo-hi: #e8e8ee; --logo-lo: #2b2c31; --logo-outline: #000000; --logo-rim: #4a4a50;
+  --star: #ffc531; --star-hi: #fff0a8; --star-ink: #000000;
+  --accent: #ffc531; --accent-ink: #1d1b2b;
+  --plate: #0b0b0d; --plate-ink: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+}
