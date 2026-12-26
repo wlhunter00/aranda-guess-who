@@ -118,3 +118,23 @@ async function fitsScreen(page: Page, minTile: number) {
   expect(m.right, 'tile off the right edge').toBeLessThanOrEqual(m.vw + 1);
   expect(Math.min(m.minW, m.minH), 'tile too small to tap').toBeGreaterThanOrEqual(minTile);
 }
+
+/** The top bar's logo, pills and buttons sit side by side or stacked, never on top of each other, and no pill is cut off by the bar. */
+export async function expectHeaderFits(page: Page) {
+  await expect(async () => {
+    const m = await page.evaluate(() => {
+      const bar = document.querySelector('.topbar')!;
+      const parts = [...bar.querySelectorAll('.topbar-logo, .pill, .icon-btn')].map((e) => ({ name: (e.textContent || e.getAttribute('aria-label') || '').trim(), r: e.getBoundingClientRect() }));
+      const overlaps: string[] = [];
+      for (let i = 0; i < parts.length; i++)
+        for (let j = i + 1; j < parts.length; j++) {
+          const [a, b] = [parts[i].r, parts[j].r];
+          if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) overlaps.push(`${parts[i].name} / ${parts[j].name}`);
+        }
+      const outside = parts.filter((p) => p.r.left < -0.5 || p.r.right > document.documentElement.clientWidth + 0.5).map((p) => p.name);
+      return { overlaps, outside };
+    });
+    expect(m.overlaps, 'top bar items overlap').toEqual([]);
+    expect(m.outside, 'top bar items off screen').toEqual([]);
+  }).toPass({ timeout: 5000 });
+}

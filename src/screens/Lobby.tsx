@@ -45,7 +45,7 @@ export function Lobby({ view, link, send, onLeave }: Props) {
 
   return (
     <div className="screen lobby">
-      <TopBar onHome={onLeave}>{link === 'reconnecting' && <span className="pill">Reconnecting…</span>}</TopBar>
+      <TopBar onHome={onLeave}>{link === 'reconnecting' && <span className="pill status-pill">Reconnecting…</span>}</TopBar>
       <motion.div className="card-panel" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 22 }}>
         <p className="eyebrow">Lobby code</p>
         <p className="lobby-code" data-testid="lobby-code">

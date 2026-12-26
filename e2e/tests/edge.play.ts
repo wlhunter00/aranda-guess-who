@@ -1,6 +1,6 @@
 import { expectSecretHidden, flippedIds, setPhase, shots, startMatch } from '../lib/checks';
 import { expect, test, type Player } from '../lib/players';
-import { boardIds, expectFitsScreen, finalGuess, flip, ownSecret, press, questionTurn, ui, waitForTurn } from '../lib/ui';
+import { boardIds, expectFitsScreen, expectHeaderFits, finalGuess, flip, ownSecret, press, questionTurn, ui, waitForTurn } from '../lib/ui';
 
 const WILD = ['wild:will', 'wild:lenox'];
 const noErrors = (...players: Player[]) => players.forEach((p) => expect(p.errors, `${p.who} browser errors`).toEqual([]));
@@ -97,6 +97,10 @@ test('dropped connection: the game waits, then picks up where it stopped', async
     await expect(other.page.getByText(/is away/)).toBeVisible();
     // Nothing can be sent while the link is down.
     if (dropped === second) await expect(ui.askQuestion(dropped.page)).toBeDisabled();
+    for (const p of [host, guest]) {
+      await expectHeaderFits(p.page);
+      await expectFitsScreen(p.page);
+    }
     await shots(info, `drop-01-${dropped.who}-offline`, host, guest);
 
     await dropped.restore();
