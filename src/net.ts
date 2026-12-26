@@ -8,18 +8,25 @@ export interface Session {
   name: string
 }
 
+/** `crypto.randomUUID` only exists on https and localhost; a phone on the home network gets plain http. */
+function newId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 /** Per tab, so two tabs of one browser are two players; survives a reload. */
 function playerId(): string {
   const KEY = 'agw:playerId'
   try {
     let id = sessionStorage.getItem(KEY)
     if (!id) {
-      id = crypto.randomUUID()
+      id = newId()
       sessionStorage.setItem(KEY, id)
     }
     return id
   } catch {
-    return crypto.randomUUID()
+    return newId()
   }
 }
 
