@@ -26,6 +26,11 @@ npm run test:match   # two scripted clients play full matches against a local wo
 - `party/game.ts`: the rules as pure functions (join, turns, questions and answers, final guess, rematch, leave), tested in `party/game.test.ts`.
 - `shared/protocol.ts`: the messages between client and lobby server, and how to connect.
 
+## Deploying
+
+- The client deploys to Vercel from `main` (`vercel.json`); pull requests get preview deployments.
+- The lobby server is a Cloudflare worker (`wrangler.jsonc`). Vercel does not serve it, so set `VITE_LOBBY_HOST` in the Vercel project to the worker's host (no scheme) and redeploy; `src/lobbyHost.ts` falls back to the page's own host when it is unset.
+
 ## Sounds
 
 - `public/sounds/`: twelve effects as mp3 (`flip`, `unflip`, `deal`, `select`, `question`, `yes`, `no`, `turn`, `reveal`, `win`, `lose`, `click`) and an optional 21 second music loop (`music.webm`, with `music.mp3` as fallback). About 500 KB in total, 120 KB without the music.
