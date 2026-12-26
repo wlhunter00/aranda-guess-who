@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PartySocket from 'partysocket'
-import { PARTY, isFinalClose, type ClientMessage, type ErrorCode, type LobbyView, type ServerMessage } from '../shared/protocol'
+import { PARTY, PROTOCOL_VERSION, isFinalClose, type ClientMessage, type ErrorCode, type LobbyView, type ServerMessage } from '../shared/protocol'
 import { lobbyHost } from './lobbyHost'
+import { onForeground } from './foreground'
 
 export interface Session {
   code: string
@@ -49,7 +50,7 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
 
   useEffect(() => {
     pendingLeaves.get(session.code)?.()
-    const query: Record<string, string> = { playerId: playerId(), name: session.name }
+    const query: Record<string, string> = { playerId: playerId(), name: session.name, v: String(PROTOCOL_VERSION) }
     if (session.create) query.create = '1'
     const ws = new PartySocket({ host: lobbyHost, party: PARTY, room: session.code, query })
     socket.current = ws
@@ -72,7 +73,13 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
       if (isFinalClose(e.code)) refuse('closed', 'The connection was closed.')
       else setLink('reconnecting')
     })
+    // Back from the background with the link down: drop a stalled attempt and reset the retry backoff.
+    // A retry already waiting on its timer (10s at most) still runs on that timer.
+    const stopForeground = onForeground(() => {
+      if (!left && ws.readyState !== WebSocket.OPEN) ws.reconnect()
+    })
     return () => {
+      stopForeground()
       left = true
       if (!leaving.current || ws.readyState === WebSocket.OPEN) return ws.close()
       // Leaving while the link is down: hold the socket until it is back so the server hears it.

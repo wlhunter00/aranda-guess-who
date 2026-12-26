@@ -5,6 +5,8 @@ import { mkdirSync } from 'node:fs'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { CARDS } from '../shared/cards'
 import {
+  MIN_CLIENT_VERSION,
+  PROTOCOL_VERSION,
   lobbySocketPath,
   otherSeat,
   randomCode,
@@ -61,10 +63,12 @@ class Client {
     readonly label: string,
     readonly code: string,
     readonly playerId: string,
+    /** null plays a client from before the version check. */
+    readonly version: number | null = PROTOCOL_VERSION,
   ) {}
 
   connect(create = false): this {
-    const query = new URLSearchParams({ playerId: this.playerId, name: this.label, ...(create ? { create: '1' } : {}) })
+    const query = new URLSearchParams({ playerId: this.playerId, name: this.label, ...(create ? { create: '1' } : {}), ...(this.version === null ? {} : { v: String(this.version) }) })
     this.synced = false
     this.ws = new WebSocket(`${SERVER}${lobbySocketPath(this.code)}?${query}`)
     const ws = this.ws
@@ -176,6 +180,19 @@ async function playGame(host: Client, guest: Client, blunder?: 'host' | 'guest')
   }
   throw new Error('game did not finish')
 }
+
+test('a client older than the server accepts is told to update', async () => {
+  const code = randomCode()
+  const old = new Client('Old', code, 'old-player-0001', MIN_CLIENT_VERSION - 1).connect(true)
+  await old.until('refusal', () => old.fatal !== null)
+  expect(old.errors).toEqual(['update_required'])
+
+  // A client from before the check still gets in.
+  const unversioned = new Client('Legacy', code, 'legacy-player-0001', null).connect(true)
+  await unversioned.until('first snapshot', () => unversioned.synced)
+  expect(unversioned.fatal).toBeNull()
+  unversioned.send({ type: 'leave' })
+})
 
 test('two scripted clients play a full match, reconnect, and rematch', async () => {
   const code = randomCode()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClientMessage, Seat } from '../shared/protocol'
-import { isValidCode, normalizeCode, otherSeat } from '../shared/protocol'
+import { MIN_CLIENT_VERSION, PROTOCOL_VERSION, isSupportedClient, isValidCode, normalizeCode, otherSeat } from '../shared/protocol'
 import {
   applyMessage,
   boardFor,
@@ -334,5 +334,17 @@ describe('leaving', () => {
     setConnected(state, 'host', false)
     expect(state.phase).toBe('playing')
     expect(otherSeat('host')).toBe('guest')
+  })
+})
+
+describe('client version check', () => {
+  it('accepts the current client and one that sends no version', () => {
+    expect(isSupportedClient(String(PROTOCOL_VERSION))).toBe(true)
+    expect(isSupportedClient(null)).toBe(true)
+  })
+  it('refuses an older or malformed version', () => {
+    expect(isSupportedClient(String(MIN_CLIENT_VERSION - 1))).toBe(false)
+    expect(isSupportedClient('abc')).toBe(false)
+    expect(isSupportedClient('')).toBe(false)
   })
 })

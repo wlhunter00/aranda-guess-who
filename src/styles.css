@@ -93,7 +93,7 @@ p { margin: 0; }
 .mystery-label { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; white-space: nowrap; }
 
 /* overlays */
-.overlay { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; background: rgba(14, 12, 24, 0.8); color: #fff; text-align: center; }
+.overlay { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: rgba(14, 12, 24, 0.8); color: #fff; text-align: center; }
 .overlay-title { font: 400 clamp(26px, 6vw, 40px) var(--display); letter-spacing: 0.02em; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); }
 .overlay-hint { font-size: 19px; font-weight: 600; opacity: 0.85; }
 .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }

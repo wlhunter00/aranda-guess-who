@@ -93,6 +93,7 @@ export type ErrorCode =
   | 'wrong_step'
   | 'need_two_players'
   | 'unknown_card'
+  | 'update_required'
 
 export type ClientMessage =
   /** Host, lobby or finished phase: change the next game's board. */
@@ -125,7 +126,7 @@ export type ServerMessage =
 // --- Connecting -----------------------------------------------------------
 //
 // One socket per player, no HTTP calls:
-//   {ws origin}/parties/lobby/{code}?playerId=...&name=...[&create=1]
+//   {ws origin}/parties/lobby/{code}?playerId=...&name=...&v=...[&create=1]
 //   partysocket: { party: PARTY, room: code, query: { playerId, name, create? } }
 //
 // Create: pick `randomCode()` and connect with `create=1`. If that code is
@@ -153,6 +154,20 @@ export const CLOSE_BAD_REQUEST = 4000
 export const CLOSE_REPLACED = 4001
 export const CLOSE_LEFT = 4002
 export const CLOSE_LOBBY_EXISTS = 4009
+export const CLOSE_UPDATE_REQUIRED = 4010
+
+/**
+ * Sent by the client as `v`. Raise it with any change an older client cannot play with, and raise
+ * MIN_CLIENT_VERSION once the server stops accepting those clients (an open tab or an installed
+ * app can be older than the server). A client that sends no `v` predates the check.
+ */
+export const PROTOCOL_VERSION = 1
+export const MIN_CLIENT_VERSION = 1
+export function isSupportedClient(v: string | null): boolean {
+  if (v === null) return true
+  const n = Number(v)
+  return Number.isInteger(n) && n >= MIN_CLIENT_VERSION
+}
 /** True for closes the client should not reconnect after. */
 export const isFinalClose = (code: number) => code >= 4000 && code < 4100
 

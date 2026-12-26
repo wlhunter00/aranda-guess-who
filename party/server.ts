@@ -6,8 +6,10 @@ import {
   CLOSE_LOBBY_FULL,
   CLOSE_LOBBY_NOT_FOUND,
   CLOSE_REPLACED,
+  CLOSE_UPDATE_REQUIRED,
   MAX_PLAYER_ID_LENGTH,
   MIN_PLAYER_ID_LENGTH,
+  isSupportedClient,
   isValidCode,
   type ClientMessage,
   type ErrorCode,
@@ -47,6 +49,9 @@ export class Lobby extends Server<Env> {
     const playerId = params.get('playerId') ?? ''
     const wantsCreate = params.get('create') === '1'
 
+    if (!isSupportedClient(params.get('v'))) {
+      return this.refuse(conn, 'update_required', 'This version of the game is out of date. Reload or update to keep playing.', CLOSE_UPDATE_REQUIRED)
+    }
     if (!isValidCode(this.name)) return this.refuse(conn, 'bad_request', 'That is not a lobby code.', CLOSE_BAD_REQUEST)
     if (playerId.length < MIN_PLAYER_ID_LENGTH || playerId.length > MAX_PLAYER_ID_LENGTH) {
       return this.refuse(conn, 'bad_request', 'Missing playerId.', CLOSE_BAD_REQUEST)
