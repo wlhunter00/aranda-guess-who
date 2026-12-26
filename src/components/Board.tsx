@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Tile, TILE_RATIO } from './Tile'
 import { play } from '../sound'
 
@@ -35,12 +35,24 @@ export function Board({ cards, flipped, round, picking = false, onPress }: Props
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
-    return () => observer.disconnect()
+    // iPhone Safari can change the page height (address bar, rotation) without the observer firing
+    window.addEventListener('resize', measure)
+    window.addEventListener('orientationchange', measure)
+    window.visualViewport?.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('orientationchange', measure)
+      window.visualViewport?.removeEventListener('resize', measure)
+    }
   }, [])
 
   const gap = box.width < 520 ? 6 : 10
   const { cols, tile } = useMemo(() => bestGrid(cards.length, box.width, box.height, gap), [cards.length, box.width, box.height, gap])
   const width = Math.floor(Math.min(tile, 168))
+  const rows = Math.ceil(cards.length / cols)
+  // the measured size, capped by the board's size right now so a late measurement can never push tiles off the board
+  const tileSize = `min(${width}px, calc((100cqw - ${(cols - 1) * gap}px) / ${cols}), calc((100cqh - ${(rows - 1) * gap}px) / ${rows} * ${TILE_RATIO}))`
 
   // deal-in: tiles start lying down and stand up one after another
   const [dealtRound, setDealtRound] = useState(-1)
@@ -71,12 +83,11 @@ export function Board({ cards, flipped, round, picking = false, onPress }: Props
   return (
     <div className="board" ref={ref} data-testid="board">
       {width > 0 && (
-        <div className="board-grid" style={{ width: cols * width + (cols - 1) * gap, gap }} key={round}>
+        <div className="board-grid" style={{ '--tile': tileSize, width: `calc(${cols} * var(--tile) + ${(cols - 1) * gap}px)`, gap } as CSSProperties} key={round}>
           {cards.map((id, i) => (
             <Tile
               key={id}
               id={id}
-              width={width}
               down={flipped.has(id)}
               dealt={dealt}
               delay={dealing.current || !dealt ? i * DEAL_STEP : (delays.get(id) ?? 0)}

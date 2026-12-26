@@ -57,8 +57,10 @@ async function open(browser: Browser, who: Player['who'], options: object, video
   return { who, context, page, rec: new Recorder(who, page), errors, drop, restore: () => context.setOffline(false) };
 }
 
-/** `host` is a laptop-size browser, `guest` a phone-size touch browser. */
-export const test = base.extend<{ host: Player; guest: Player }>({
+/** `host` is a laptop-size browser, `guest` a phone-size touch browser. `guestViewport` turns the phone on its side. */
+export const test = base.extend<{ host: Player; guest: Player; guestViewport: { width: number; height: number }; guestEngine: 'chromium' | 'webkit' }>({
+  guestEngine: ['chromium', { option: true }],
+  guestViewport: [PHONE.viewport, { option: true }],
   host: async ({ browser }, use, info) => {
     const p = await open(browser, 'host', DESKTOP, info.outputPath('video-host'));
     await use(p);
@@ -66,12 +68,15 @@ export const test = base.extend<{ host: Player; guest: Player }>({
     const v = await p.page.video()?.path();
     if (v) await info.attach('host-video', { path: v, contentType: 'video/webm' });
   },
-  guest: async ({ browser }, use, info) => {
-    const p = await open(browser, 'guest', PHONE, info.outputPath('video-guest'));
+  guest: async ({ browser, playwright, guestViewport, guestEngine }, use, info) => {
+    // WebKit is the engine behind iPhone Safari, which lays some things out differently from Chromium.
+    const own = guestEngine === 'webkit' ? await playwright.webkit.launch() : null;
+    const p = await open(own ?? browser, 'guest', { ...PHONE, viewport: guestViewport }, info.outputPath('video-guest'));
     await use(p);
     await p.context.close();
     const v = await p.page.video()?.path();
     if (v) await info.attach('guest-video', { path: v, contentType: 'video/webm' });
+    await own?.close();
   },
 });
 
