@@ -73,7 +73,8 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
       if (isFinalClose(e.code)) refuse('closed', 'The connection was closed.')
       else setLink('reconnecting')
     })
-    // Back from the background with the link down: reconnect now instead of waiting for the retry timer.
+    // Back from the background with the link down: drop a stalled attempt and reset the retry backoff.
+    // A retry already waiting on its timer (10s at most) still runs on that timer.
     const stopForeground = onForeground(() => {
       if (!left && ws.readyState !== WebSocket.OPEN) ws.reconnect()
     })
