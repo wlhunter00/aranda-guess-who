@@ -1,0 +1,13 @@
+html, body, #root { height: auto; }
+body { overflow: auto; user-select: auto; background: #111; }
+body::before, body::after { display: none; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.gallery.is-single { grid-template-columns: 1fr; }
+.gallery-section { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 14px 26px; min-height: 100dvh; }
+.gallery-title { max-width: 520px; }
+.gallery-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.gallery-tile { width: 76px; height: 110px; font-size: 76px; cursor: default; }
+.gallery-card { width: 124px; }
+.gallery-deco { font-size: 44px; }
+.gallery-cut { font: 700 16px var(--text); letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 14px; }
+.gallery-swatches i { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.4); }
