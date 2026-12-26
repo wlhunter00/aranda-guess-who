@@ -19,6 +19,8 @@ enum LobbyConfig {
             URLQueryItem(name: "name", value: name),
             URLQueryItem(name: "v", value: String(LobbyRules.protocolVersion)),
         ] + (create ? [URLQueryItem(name: "create", value: "1")] : [])
+        // URLComponents leaves "+" as it is, and the server would read it as a space.
+        parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         return parts.url!
     }
 }

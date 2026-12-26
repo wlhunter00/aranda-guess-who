@@ -60,6 +60,7 @@ final class LobbyStore {
     /// Gives up the seat (a forfeit while playing) and returns to the home screen.
     func leave() {
         connection?.leave()
+        pendingLeave = connection.map { (code ?? "", $0) }
         Identity.lobbyCode = nil
         reset()
     }
@@ -71,6 +72,9 @@ final class LobbyStore {
 
     private func connect(code: String, name: String, create: Bool) {
         connection?.close()
+        // Back into the lobby just left: a leave still waiting for the link must not forfeit the new seat.
+        if pendingLeave?.code == code { pendingLeave?.connection.close() }
+        pendingLeave = nil
         refusal = nil
         rejection = nil
         view = nil
@@ -84,6 +88,9 @@ final class LobbyStore {
         self.connection = connection
         connection.start()
     }
+
+    /// The last connection told to leave, which may still be reconnecting to deliver it.
+    private var pendingLeave: (code: String, connection: LobbyConnection)?
 
     private func handle(_ event: LobbyConnection.Event, name: String, create: Bool) {
         switch event {
@@ -105,7 +112,8 @@ final class LobbyStore {
                 return connect(code: LobbyRules.randomCode(), name: name, create: true)
             }
             // A newer socket took the seat, or this build is too old: the lobby itself is still there.
-            if code != .replaced, code != .updateRequired { Identity.lobbyCode = nil }
+            // Only the refused lobby is forgotten: a failed join elsewhere keeps the seat saved here.
+            if code != .replaced, code != .updateRequired, Identity.lobbyCode == self.code { Identity.lobbyCode = nil }
             reset()
             refusal = Refusal(code: code, message: message)
         }

@@ -261,6 +261,16 @@ enum LobbyRules {
     static let maxQuestionLength = 200
 
     /// Closes in this range are final: do not reconnect after one.
+    /// The longest prefix of whole characters within `limit` UTF-16 units. The server cuts by UTF-16
+    /// unit, which would split an emoji and leave text this app cannot decode.
+    static func clamp(_ text: String, to limit: Int) -> String {
+        var units = 0
+        return String(text.prefix { character in
+            units += character.utf16.count
+            return units <= limit
+        })
+    }
+
     static func isFinalClose(_ code: Int) -> Bool { code >= 4000 && code < 4100 }
 
     /// Upper-cases and strips anything that is not a letter.

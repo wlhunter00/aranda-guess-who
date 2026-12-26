@@ -10,7 +10,8 @@ struct TurnPanel: View {
     /// True while the board is being used to pick a final guess.
     @Binding var guessing: Bool
     @Binding var guessPick: CardId?
-    let send: (ClientMessage) -> Void
+    /// False when the link is down and the move was not sent.
+    let send: (ClientMessage) -> Bool
 
     @State private var questionText = ""
 
@@ -30,16 +31,16 @@ struct TurnPanel: View {
             case (.answer, false):
                 questionLine
                 HStack {
-                    Button("Yes") { send(.answer(yes: true)) }
+                    Button("Yes") { _ = send(.answer(yes: true)) }
                         .accessibilityIdentifier("answer-yes")
-                    Button("No") { send(.answer(yes: false)) }
+                    Button("No") { _ = send(.answer(yes: false)) }
                         .accessibilityIdentifier("answer-no")
                 }
                 .buttonStyle(.borderedProminent)
             case (.review, true):
                 questionLine
                 answerLine
-                Button("End turn") { send(.endTurn) }
+                Button("End turn") { _ = send(.endTurn) }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("end-turn")
             case (.review, false):
@@ -55,13 +56,12 @@ struct TurnPanel: View {
         TextField("Ask a yes or no question", text: $questionText)
             .textFieldStyle(.roundedBorder)
             .onChange(of: questionText) { _, value in
-                questionText = String(value.prefix(LobbyRules.maxQuestionLength))
+                questionText = LobbyRules.clamp(value, to: LobbyRules.maxQuestionLength)
             }
             .accessibilityIdentifier("question-field")
         HStack {
             Button(questionText.isEmpty ? "Asked out loud" : "Ask") {
-                send(.ask(text: questionText.isEmpty ? nil : questionText))
-                questionText = ""
+                if send(.ask(text: questionText.isEmpty ? nil : questionText)) { questionText = "" }
             }
             .buttonStyle(.borderedProminent)
             .accessibilityIdentifier("ask-button")
@@ -75,7 +75,7 @@ struct TurnPanel: View {
         status(guessPick.map { "Guess \(CardCatalog.shared.name($0))? Right wins, wrong loses." } ?? "Tap the card you think is \(opponentName)'s.")
         HStack {
             Button("Guess") {
-                if let guessPick { send(.guess(cardId: guessPick)) }
+                if let guessPick { _ = send(.guess(cardId: guessPick)) }
             }
             .buttonStyle(.borderedProminent)
             .disabled(guessPick == nil)

@@ -106,6 +106,10 @@ final class ProtocolTests: XCTestCase {
     func testSocketURL() {
         let url = LobbyConfig.socketURL(code: "ABCD", playerId: "12345678", name: "Will H", create: true)
         XCTAssertTrue(url.absoluteString.hasSuffix("/parties/lobby/ABCD?playerId=12345678&name=Will%20H&v=1&create=1"))
+        let plus = LobbyConfig.socketURL(code: "ABCD", playerId: "12345678", name: "A+B", create: false)
+        XCTAssertTrue(plus.absoluteString.contains("name=A%2BB&"))
+        XCTAssertEqual(LobbyRules.clamp("a🎉🎉", to: 4), "a🎉")
+        XCTAssertEqual(LobbyRules.clamp("abc", to: 20), "abc")
         XCTAssertEqual(LobbyConfig.shareURL(code: "ABCD").absoluteString, "https://aranda-guess-who.vercel.app/?lobby=ABCD")
     }
 }

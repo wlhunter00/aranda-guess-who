@@ -16,7 +16,7 @@ struct HomeScreen: View {
                 TextField("Name", text: $name)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
-                    .onChange(of: name) { _, value in name = String(value.prefix(LobbyRules.maxNameLength)) }
+                    .onChange(of: name) { _, value in name = LobbyRules.clamp(value, to: LobbyRules.maxNameLength) }
                     .accessibilityIdentifier("name-field")
             }
 
