@@ -211,11 +211,12 @@ SFX = {
 
 def encode(name, x, peak, args_by_ext):
     x = x / np.max(np.abs(x)) * peak
-    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
-        wavfile.write(f.name, SR, (x * 32767).astype(np.int16))
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = str(Path(tmp) / "sound.wav")
+        wavfile.write(wav, SR, (x * 32767).astype(np.int16))
         for ext, args in args_by_ext.items():
             subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", f.name, "-ac", "1", "-map_metadata", "-1", *args, str(OUT / f"{name}.{ext}")],
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-map_metadata", "-1", *args, str(OUT / f"{name}.{ext}")],
                 check=True,
             )
 
