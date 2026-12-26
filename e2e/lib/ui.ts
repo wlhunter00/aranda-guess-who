@@ -138,3 +138,61 @@ export async function expectHeaderFits(page: Page) {
     expect(m.outside, 'top bar items off screen').toEqual([]);
   }).toPass({ timeout: 5000 });
 }
+
+/** The game screen in any layout: the top bar, the board and the panel do not cover each other, every tile is whole and
+ *  on screen, and inside the panel the player's card does not cover the text and controls, which can all be reached. */
+export async function expectGameLaidOut(page: Page) {
+  await expect(async () => {
+    const problems = await page.evaluate(() => {
+      const out: string[] = [];
+      const box = (e: Element) => e.getBoundingClientRect();
+      const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      const panelEl = document.querySelector('.panel')!;
+      const [bar, panel] = [box(document.querySelector('.topbar')!), box(panelEl)];
+      const barParts = [...document.querySelectorAll('.topbar-logo, .topbar .pill, .topbar .icon-btn')].map(box);
+      for (const t of document.querySelectorAll('[data-testid="board"] [data-testid^="tile-"]')) {
+        const r = box(t);
+        const name = t.getAttribute('data-testid');
+        if (r.top < bar.bottom - 0.5 || barParts.some((b) => hit(r, b))) out.push(`${name} under the top bar`);
+        if (hit(r, panel)) out.push(`${name} under the panel`);
+        if (r.left < -0.5 || r.right > vw + 0.5 || r.bottom > vh + 0.5) out.push(`${name} off screen`);
+      }
+      const card = box(document.querySelector('[data-testid="mystery-card"]')!);
+      const parts = [...document.querySelectorAll('.panel-state > *, .panel-count')];
+      // anything a scroll of the panel cannot bring into view is lost
+      panelEl.scrollTop = panelEl.scrollHeight;
+      for (const e of parts) {
+        const r = box(e);
+        const text = (e.textContent ?? '').trim().slice(0, 30);
+        if (r.height > 0 && hit(r, box(document.querySelector('[data-testid="mystery-card"]')!))) out.push(`"${text}" under the mystery card`);
+        if (r.bottom > Math.min(panel.bottom, vh) + 0.5 || r.right > vw + 0.5) out.push(`"${text}" cut off`);
+      }
+      panelEl.scrollTop = 0;
+      if (card.top < panel.top - 0.5 || card.left < panel.left - 0.5 || card.right > panel.right + 0.5) out.push('mystery card outside the panel');
+      return out;
+    });
+    expect(problems).toEqual([]);
+  }).toPass({ timeout: 5000 });
+}
+
+/** The result screen: its title, the revealed card and every button are on screen, or a scroll of the screen reaches them. */
+export async function expectResultReachable(page: Page) {
+  await expect(async () => {
+    const problems = await page.evaluate(() => {
+      const out: string[] = [];
+      const overlay = document.querySelector('[data-testid="result"]')!;
+      const vh = document.documentElement.clientHeight;
+      const vw = document.documentElement.clientWidth;
+      for (const e of overlay.querySelectorAll('.result-title, [data-testid="opponent-card"], button, .overlay-next')) {
+        e.scrollIntoView({ block: 'nearest' });
+        const r = e.getBoundingClientRect();
+        if (r.top < -0.5 || r.bottom > vh + 0.5 || r.left < -0.5 || r.right > vw + 0.5) out.push(`${(e.textContent ?? '').trim().slice(0, 30) || e.className} off screen`);
+      }
+      overlay.scrollTop = 0;
+      return out;
+    });
+    expect(problems).toEqual([]);
+  }).toPass({ timeout: 5000 });
+}

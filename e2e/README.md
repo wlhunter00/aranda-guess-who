@@ -6,7 +6,7 @@ Playwright drives a host (desktop) and a guest (phone size, touch) in separate b
 
 ```
 npm ci            # in the repo root
-cd e2e && npm ci && npx playwright install chromium
+cd e2e && npm ci && npx playwright install chromium webkit
 npm test          # builds the client and serves it with `wrangler dev`
 BASE_URL=https://… npm test   # or test a running copy
 ```

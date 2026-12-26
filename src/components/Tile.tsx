@@ -6,7 +6,6 @@ export const TILE_RATIO = 0.69 // width / height of a tile including its name pl
 
 interface Props {
   id: string
-  width: number
   down: boolean
   /** seconds to wait before this tile moves, used for the deal-in and for ripples */
   delay: number
@@ -15,7 +14,7 @@ interface Props {
   onPress: (id: string) => void
 }
 
-export const Tile = memo(function Tile({ id, width, down, delay, dealt, picking, onPress }: Props) {
+export const Tile = memo(function Tile({ id, down, delay, dealt, picking, onPress }: Props) {
   const card = CARDS[id]
   const lying = down || !dealt
   const spring = down
@@ -25,7 +24,7 @@ export const Tile = memo(function Tile({ id, width, down, delay, dealt, picking,
     <button
       type="button"
       className={`tile${down ? ' is-down' : ''}${picking && !down ? ' is-pickable' : ''}${isWild(id) ? ' is-wild' : ''}`}
-      style={{ width, height: width / TILE_RATIO, fontSize: width }}
+      style={{ width: 'var(--tile)', height: `calc(var(--tile) / ${TILE_RATIO})`, fontSize: 'var(--tile)' }}
       onClick={() => onPress(id)}
       aria-label={`${card.name}${down ? ', flipped down' : ''}`}
       aria-pressed={down}
