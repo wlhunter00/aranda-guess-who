@@ -18,6 +18,13 @@ npm run build        # type-check and build the client into dist/
 npm start            # worker serving dist/ and the lobby server on one port
 ```
 
-- `src/`: React client (board, card flips, screens). `src/sound.ts` plays the effects in `public/sounds/`, which `npm run sounds` regenerates.
+- `src/`: React client (board, card flips, screens).
 - `shared/`: code used by both client and server (`cards.ts`: decks per generation).
 - `party/server.ts`: Cloudflare worker entry.
+
+## Sounds
+
+- `public/sounds/`: twelve effects as mp3 (`flip`, `unflip`, `deal`, `select`, `question`, `yes`, `no`, `turn`, `reveal`, `win`, `lose`, `click`) and an optional 21 second music loop (`music.webm`, with `music.mp3` as fallback). About 500 KB in total, 120 KB without the music.
+- `src/sound.ts`: `play(name, rate?)`, `setMuted` / `useMuted`, `setMusic` / `useMusic`, `preloadSounds`. Nothing plays or starts the audio system until the first tap or key press; mute and the music choice are remembered. Music is off by default.
+- `sounds.html`: open `http://localhost:5173/sounds.html` under `npm run dev` to play every sound.
+- `npm run sounds` regenerates the files with `scripts/make_sounds.py` (needs Python with numpy and scipy, and ffmpeg). All sounds are synthesized; none are recordings.
