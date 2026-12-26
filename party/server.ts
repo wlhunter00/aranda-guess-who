@@ -17,7 +17,8 @@ import {
 import { RuleError, createLobby, join, reduce, seatOf, setConnected, viewFor, type LobbyState } from './game'
 
 interface Env {
-  ASSETS: { fetch(request: Request): Promise<Response> }
+  /** Absent when the worker is deployed as the lobby server only (the client is on Vercel). */
+  ASSETS?: { fetch(request: Request): Promise<Response> }
   Lobby: DurableObjectNamespace
 }
 
@@ -178,6 +179,10 @@ export class Lobby extends Server<Env> {
 
 export default {
   async fetch(request: Request, env: Env) {
-    return (await routePartykitRequest(request, env as never)) ?? env.ASSETS.fetch(request)
+    return (
+      (await routePartykitRequest(request, env as never)) ??
+      (await env.ASSETS?.fetch(request)) ??
+      new Response('Aranda Guess Who lobby server', { status: 404 })
+    )
   },
 }
