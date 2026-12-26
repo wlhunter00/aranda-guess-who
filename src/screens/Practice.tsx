@@ -23,7 +23,7 @@ function deal(n: number, generation: Generation, wild: boolean): Round {
 }
 
 /** Solo table: the full look and feel of the board without an opponent. */
-export function Practice({ onHome }: { onHome: () => void }) {
+export function Practice({ onHome }: { onHome?: () => void }) {
   const [deck, setDeck] = useState<{ generation: Generation; wild: boolean }>({ generation: 'blue', wild: false })
   const [round, setRound] = useState(() => deal(0, 'blue', false))
   const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set())
@@ -76,6 +76,7 @@ export function Practice({ onHome }: { onHome: () => void }) {
       <TopBar onHome={onHome}>
         <span className="pill">Practice table</span>
       </TopBar>
+      <div className="game-body" inert={revealing || guess !== null || result !== null}>
       <Board cards={round.board} flipped={flipped} round={round.n} picking={picking} onPress={press} />
       <aside className="panel">
         <div className="panel-secret">{!revealing && <motion.div layoutId="mystery-card" className="secret-slot"><MysteryCard id={round.mine} foil label="Your card" testId="mystery-card" /></motion.div>}</div>
@@ -109,6 +110,7 @@ export function Practice({ onHome }: { onHome: () => void }) {
           <GenerationPicker generation={deck.generation} wild={deck.wild} onChange={redeal} />
         </div>
       </aside>
+      </div>
       <AnimatePresence>
         {revealing && <RevealOverlay key={`reveal-${round.n}`} id={round.mine} onDone={() => setRevealing(false)} />}
         {guess && result === null && (

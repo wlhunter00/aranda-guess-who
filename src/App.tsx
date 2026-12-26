@@ -4,5 +4,5 @@ import { preloadSounds } from './sound'
 
 export function App() {
   useEffect(preloadSounds, [])
-  return <Practice onHome={() => {}} />
+  return <Practice />
 }

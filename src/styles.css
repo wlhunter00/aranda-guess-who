@@ -59,6 +59,7 @@ p { margin: 0; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.28); cursor: pointer; flex: none; }
 
 /* board */
+.game-body { display: contents; }
 .board { min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 .board-grid { display: flex; flex-wrap: wrap; justify-content: center; }
 .tile { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; perspective: 9em; perspective-origin: 50% 0%; }
@@ -95,7 +96,7 @@ p { margin: 0; }
 .btn:focus-visible, .icon-btn:focus-visible, .gen-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.picker-gens { display: flex; gap: 6px; }
+.picker-gens { display: flex; flex-wrap: wrap; gap: 6px; }
 .gen-chip { min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 3px solid transparent; font: 700 17px var(--text); letter-spacing: 0.05em; text-transform: uppercase; color: #fff; cursor: pointer; }
 .gen-chip.is-active { border-color: #fff; }
 .gen-chip:disabled { cursor: default; opacity: 0.7; }
