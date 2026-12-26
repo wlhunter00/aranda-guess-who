@@ -211,3 +211,4 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   :root, .tile-face, .btn { transition: none; }
 }
+@media (max-width: 420px) { .logo-compact { height: 32px; } .topbar-logo { height: 32px; } }
