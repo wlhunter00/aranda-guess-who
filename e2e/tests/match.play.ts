@@ -42,8 +42,9 @@ function roundOf(text: string): number | null {
 
 async function shots(info: TestInfo, label: string, ...players: Player[]) {
   for (const p of players) {
-    const body = await p.page.screenshot();
-    await info.attach(`${label}-${p.who}`, { body, contentType: 'image/png' });
+    const path = info.outputPath('screenshots', `${label}-${p.who}.png`);
+    await p.page.screenshot({ path });
+    await info.attach(`${label}-${p.who}`, { path, contentType: 'image/png' });
   }
 }
 
