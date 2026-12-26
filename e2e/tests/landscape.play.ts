@@ -66,3 +66,22 @@ for (const generation of ['blue', 'red'] as const) {
     for (const p of [host, guest] as Player[]) expect(p.errors, `${p.who} browser errors`).toEqual([]);
   });
 }
+
+test('landscape phone, practice table: every control stays inside the panel', async ({ guest }, info) => {
+  await guest.page.goto('/');
+  await guest.page.getByTestId('practice').click();
+  await expect(guest.page.getByTestId('mystery-card')).toBeVisible({ timeout: 15_000 });
+  for (const size of LANDSCAPE) {
+    await guest.page.setViewportSize(size);
+    await shots(info, `landscape-practice-${size.width}x${size.height}`, guest);
+    await expect(async () => {
+      const spilled = await guest.page.evaluate(() => {
+        const panel = document.querySelector('.panel')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')]
+          .filter((e) => e.getBoundingClientRect().left < panel.left - 0.5 || e.getBoundingClientRect().right > panel.right + 0.5)
+          .map((e) => (e.textContent ?? '').trim());
+      });
+      expect(spilled).toEqual([]);
+    }).toPass({ timeout: 5000 });
+  }
+});
