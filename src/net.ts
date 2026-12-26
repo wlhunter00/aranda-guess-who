@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PartySocket from 'partysocket'
 import { PARTY, isFinalClose, type ClientMessage, type ErrorCode, type LobbyView, type ServerMessage } from '../shared/protocol'
+import { lobbyHost } from './lobbyHost'
 
 export interface Session {
   code: string
@@ -50,7 +51,7 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
     pendingLeaves.get(session.code)?.()
     const query: Record<string, string> = { playerId: playerId(), name: session.name }
     if (session.create) query.create = '1'
-    const ws = new PartySocket({ host: location.host, party: PARTY, room: session.code, query })
+    const ws = new PartySocket({ host: lobbyHost, party: PARTY, room: session.code, query })
     socket.current = ws
     leaving.current = false
     let left = false
