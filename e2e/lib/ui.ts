@@ -30,6 +30,7 @@ export const ui = {
   result: (p: Page) => id(p, 'result'),
   opponentCard: (p: Page) => id(p, 'opponent-card'),
   rematch: (p: Page) => id(p, 'rematch'),
+  home: (p: Page) => p.getByRole('button', { name: 'Home' }),
 };
 
 const imgById = new Map<string, string>(

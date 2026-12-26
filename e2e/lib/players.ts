@@ -7,6 +7,9 @@ export type Player = {
   page: Page;
   rec: Recorder;
   errors: string[];
+  /** Cuts the network: open sockets die and new connections fail until `restore`. */
+  drop: () => Promise<void>;
+  restore: () => Promise<void>;
 };
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
@@ -33,7 +36,25 @@ async function open(browser: Browser, who: Player['who'], options: object, video
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
   });
-  return { who, context, page, rec: new Recorder(who, page), errors };
+  // Going offline does not end a WebSocket that is already open, so those are closed by hand.
+  await context.addInitScript(() => {
+    const open = new Set<WebSocket>();
+    const Real = window.WebSocket;
+    class Tracked extends Real {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols);
+        open.add(this);
+        this.addEventListener('close', () => open.delete(this));
+      }
+    }
+    window.WebSocket = Tracked;
+    (window as unknown as { __dropSockets: () => void }).__dropSockets = () => open.forEach((ws) => ws.close());
+  });
+  const drop = async () => {
+    await context.setOffline(true);
+    await page.evaluate(() => (window as unknown as { __dropSockets: () => void }).__dropSockets());
+  };
+  return { who, context, page, rec: new Recorder(who, page), errors, drop, restore: () => context.setOffline(false) };
 }
 
 /** `host` is a laptop-size browser, `guest` a phone-size touch browser. */
