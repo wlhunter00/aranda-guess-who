@@ -1,0 +1,502 @@
+{
+ "grey": [
+  {
+   "id": "grey:rachel",
+   "name": "Rachel",
+   "img": "cards/grey/rachel.jpg"
+  },
+  {
+   "id": "grey:kate",
+   "name": "Kate",
+   "img": "cards/grey/kate.jpg"
+  },
+  {
+   "id": "grey:taylor",
+   "name": "Taylor",
+   "img": "cards/grey/taylor.jpg"
+  },
+  {
+   "id": "grey:luca",
+   "name": "Luca",
+   "img": "cards/grey/luca.jpg"
+  },
+  {
+   "id": "grey:calum",
+   "name": "Calum",
+   "img": "cards/grey/calum.jpg"
+  },
+  {
+   "id": "grey:kennedy",
+   "name": "Kennedy",
+   "img": "cards/grey/kennedy.jpg"
+  },
+  {
+   "id": "grey:noah",
+   "name": "Noah",
+   "img": "cards/grey/noah.jpg"
+  },
+  {
+   "id": "grey:kristian",
+   "name": "Kristian",
+   "img": "cards/grey/kristian.jpg"
+  },
+  {
+   "id": "grey:xavier",
+   "name": "Xavier",
+   "img": "cards/grey/xavier.jpg"
+  },
+  {
+   "id": "grey:violet",
+   "name": "Violet",
+   "img": "cards/grey/violet.jpg"
+  },
+  {
+   "id": "grey:bryant",
+   "name": "Bryant",
+   "img": "cards/grey/bryant.jpg"
+  },
+  {
+   "id": "grey:olivia",
+   "name": "Olivia",
+   "img": "cards/grey/olivia.jpg"
+  },
+  {
+   "id": "grey:ava",
+   "name": "Ava",
+   "img": "cards/grey/ava.jpg"
+  },
+  {
+   "id": "grey:natalia",
+   "name": "Natalia",
+   "img": "cards/grey/natalia.jpg"
+  },
+  {
+   "id": "grey:sati",
+   "name": "Sati",
+   "img": "cards/grey/sati.jpg"
+  },
+  {
+   "id": "grey:milo",
+   "name": "Milo",
+   "img": "cards/grey/milo.jpg"
+  },
+  {
+   "id": "grey:kove",
+   "name": "Kove",
+   "img": "cards/grey/kove.jpg"
+  },
+  {
+   "id": "grey:addi",
+   "name": "Addi",
+   "img": "cards/grey/addi.jpg"
+  },
+  {
+   "id": "grey:asher",
+   "name": "Asher",
+   "img": "cards/grey/asher.jpg"
+  },
+  {
+   "id": "grey:ruby",
+   "name": "Ruby",
+   "img": "cards/grey/ruby.jpg"
+  },
+  {
+   "id": "grey:goldie",
+   "name": "Goldie",
+   "img": "cards/grey/goldie.jpg"
+  },
+  {
+   "id": "grey:atalia",
+   "name": "Atalia",
+   "img": "cards/grey/atalia.jpg"
+  },
+  {
+   "id": "grey:cillian",
+   "name": "Cillian",
+   "img": "cards/grey/cillian.jpg"
+  },
+  {
+   "id": "grey:krue",
+   "name": "Krue",
+   "img": "cards/grey/krue.jpg"
+  }
+ ],
+ "red": [
+  {
+   "id": "red:mags",
+   "name": "Mags",
+   "img": "cards/red/mags.jpg"
+  },
+  {
+   "id": "red:randy",
+   "name": "Randy",
+   "img": "cards/red/randy.jpg"
+  },
+  {
+   "id": "red:dina-a",
+   "name": "Dina A.",
+   "img": "cards/red/dina-a.jpg"
+  },
+  {
+   "id": "red:jonjie",
+   "name": "Jonjie",
+   "img": "cards/red/jonjie.jpg"
+  },
+  {
+   "id": "red:ninette",
+   "name": "Ninette",
+   "img": "cards/red/ninette.jpg"
+  },
+  {
+   "id": "red:ben",
+   "name": "Ben",
+   "img": "cards/red/ben.jpg"
+  },
+  {
+   "id": "red:jong",
+   "name": "Jong",
+   "img": "cards/red/jong.jpg"
+  },
+  {
+   "id": "red:thelma",
+   "name": "Thelma",
+   "img": "cards/red/thelma.jpg"
+  },
+  {
+   "id": "red:jay",
+   "name": "Jay",
+   "img": "cards/red/jay.jpg"
+  },
+  {
+   "id": "red:joey",
+   "name": "Joey",
+   "img": "cards/red/joey.jpg"
+  },
+  {
+   "id": "red:vicky",
+   "name": "Vicky",
+   "img": "cards/red/vicky.jpg"
+  },
+  {
+   "id": "red:claudine",
+   "name": "Claudine",
+   "img": "cards/red/claudine.jpg"
+  },
+  {
+   "id": "red:lolo",
+   "name": "Lolo",
+   "img": "cards/red/lolo.jpg"
+  },
+  {
+   "id": "red:lola",
+   "name": "Lola",
+   "img": "cards/red/lola.jpg"
+  },
+  {
+   "id": "red:guing",
+   "name": "Guing",
+   "img": "cards/red/guing.jpg"
+  },
+  {
+   "id": "red:tony",
+   "name": "Tony",
+   "img": "cards/red/tony.jpg"
+  },
+  {
+   "id": "red:bill",
+   "name": "Bill",
+   "img": "cards/red/bill.jpg"
+  },
+  {
+   "id": "red:tina",
+   "name": "Tina",
+   "img": "cards/red/tina.jpg"
+  },
+  {
+   "id": "red:leo",
+   "name": "Leo",
+   "img": "cards/red/leo.jpg"
+  },
+  {
+   "id": "red:monette",
+   "name": "Monette",
+   "img": "cards/red/monette.jpg"
+  },
+  {
+   "id": "red:josie",
+   "name": "Josie",
+   "img": "cards/red/josie.jpg"
+  },
+  {
+   "id": "red:ricky",
+   "name": "Ricky",
+   "img": "cards/red/ricky.jpg"
+  },
+  {
+   "id": "red:ting",
+   "name": "Ting",
+   "img": "cards/red/ting.jpg"
+  },
+  {
+   "id": "red:desiree",
+   "name": "Desiree",
+   "img": "cards/red/desiree.jpg"
+  }
+ ],
+ "yellow": [
+  {
+   "id": "yellow:logan",
+   "name": "Logan",
+   "img": "cards/yellow/logan.jpg"
+  },
+  {
+   "id": "yellow:nicole",
+   "name": "Nicole",
+   "img": "cards/yellow/nicole.jpg"
+  },
+  {
+   "id": "yellow:nick-b",
+   "name": "Nick B.",
+   "img": "cards/yellow/nick-b.jpg"
+  },
+  {
+   "id": "yellow:bj",
+   "name": "BJ",
+   "img": "cards/yellow/bj.jpg"
+  },
+  {
+   "id": "yellow:racini",
+   "name": "Racini",
+   "img": "cards/yellow/racini.jpg"
+  },
+  {
+   "id": "yellow:luisa",
+   "name": "Luisa",
+   "img": "cards/yellow/luisa.jpg"
+  },
+  {
+   "id": "yellow:pipoy",
+   "name": "Pipoy",
+   "img": "cards/yellow/pipoy.jpg"
+  },
+  {
+   "id": "yellow:dani",
+   "name": "Dani",
+   "img": "cards/yellow/dani.jpg"
+  },
+  {
+   "id": "yellow:nikko",
+   "name": "Nikko",
+   "img": "cards/yellow/nikko.jpg"
+  },
+  {
+   "id": "yellow:vince",
+   "name": "Vince",
+   "img": "cards/yellow/vince.jpg"
+  },
+  {
+   "id": "yellow:amica",
+   "name": "Amica",
+   "img": "cards/yellow/amica.jpg"
+  },
+  {
+   "id": "yellow:migs",
+   "name": "Migs",
+   "img": "cards/yellow/migs.jpg"
+  },
+  {
+   "id": "yellow:johnny",
+   "name": "Johnny",
+   "img": "cards/yellow/johnny.jpg"
+  },
+  {
+   "id": "yellow:kristina",
+   "name": "Kristina",
+   "img": "cards/yellow/kristina.jpg"
+  },
+  {
+   "id": "yellow:issa",
+   "name": "Issa",
+   "img": "cards/yellow/issa.jpg"
+  },
+  {
+   "id": "yellow:kiko",
+   "name": "Kiko",
+   "img": "cards/yellow/kiko.jpg"
+  },
+  {
+   "id": "yellow:sancho",
+   "name": "Sancho",
+   "img": "cards/yellow/sancho.jpg"
+  },
+  {
+   "id": "yellow:kristen",
+   "name": "Kristen",
+   "img": "cards/yellow/kristen.jpg"
+  },
+  {
+   "id": "yellow:maddy",
+   "name": "Maddy",
+   "img": "cards/yellow/maddy.jpg"
+  },
+  {
+   "id": "yellow:ryan",
+   "name": "Ryan",
+   "img": "cards/yellow/ryan.jpg"
+  },
+  {
+   "id": "yellow:kit",
+   "name": "Kit",
+   "img": "cards/yellow/kit.jpg"
+  },
+  {
+   "id": "yellow:nicholas",
+   "name": "Nicholas",
+   "img": "cards/yellow/nicholas.jpg"
+  },
+  {
+   "id": "yellow:javi",
+   "name": "Javi",
+   "img": "cards/yellow/javi.jpg"
+  },
+  {
+   "id": "yellow:ally",
+   "name": "Ally",
+   "img": "cards/yellow/ally.jpg"
+  }
+ ],
+ "blue": [
+  {
+   "id": "blue:david",
+   "name": "David",
+   "img": "cards/blue/david.jpg"
+  },
+  {
+   "id": "blue:rasty",
+   "name": "Rasty",
+   "img": "cards/blue/rasty.jpg"
+  },
+  {
+   "id": "blue:myrabeth",
+   "name": "Myrabeth",
+   "img": "cards/blue/myrabeth.jpg"
+  },
+  {
+   "id": "blue:cathy",
+   "name": "Cathy",
+   "img": "cards/blue/cathy.jpg"
+  },
+  {
+   "id": "blue:scott-b",
+   "name": "Scott B.",
+   "img": "cards/blue/scott-b.jpg"
+  },
+  {
+   "id": "blue:rey",
+   "name": "Rey",
+   "img": "cards/blue/rey.jpg"
+  },
+  {
+   "id": "blue:rob",
+   "name": "Rob",
+   "img": "cards/blue/rob.jpg"
+  },
+  {
+   "id": "blue:jon-paul",
+   "name": "Jon Paul",
+   "img": "cards/blue/jon-paul.jpg"
+  },
+  {
+   "id": "blue:marvi",
+   "name": "Marvi",
+   "img": "cards/blue/marvi.jpg"
+  },
+  {
+   "id": "blue:reena",
+   "name": "Reena",
+   "img": "cards/blue/reena.jpg"
+  },
+  {
+   "id": "blue:scott-g",
+   "name": "Scott G.",
+   "img": "cards/blue/scott-g.jpg"
+  },
+  {
+   "id": "blue:jason",
+   "name": "Jason",
+   "img": "cards/blue/jason.jpg"
+  },
+  {
+   "id": "blue:ebru",
+   "name": "Ebru",
+   "img": "cards/blue/ebru.jpg"
+  },
+  {
+   "id": "blue:jory",
+   "name": "Jory",
+   "img": "cards/blue/jory.jpg"
+  },
+  {
+   "id": "blue:kat",
+   "name": "Kat",
+   "img": "cards/blue/kat.jpg"
+  },
+  {
+   "id": "blue:luigi",
+   "name": "Luigi",
+   "img": "cards/blue/luigi.jpg"
+  },
+  {
+   "id": "blue:mich",
+   "name": "Mich",
+   "img": "cards/blue/mich.jpg"
+  },
+  {
+   "id": "blue:dina-f",
+   "name": "Dina F.",
+   "img": "cards/blue/dina-f.jpg"
+  },
+  {
+   "id": "blue:jamie",
+   "name": "Jamie",
+   "img": "cards/blue/jamie.jpg"
+  },
+  {
+   "id": "blue:john-peter",
+   "name": "John Peter",
+   "img": "cards/blue/john-peter.jpg"
+  },
+  {
+   "id": "blue:amica",
+   "name": "Amica",
+   "img": "cards/blue/amica.jpg"
+  },
+  {
+   "id": "blue:dino",
+   "name": "Dino",
+   "img": "cards/blue/dino.jpg"
+  },
+  {
+   "id": "blue:heather",
+   "name": "Heather",
+   "img": "cards/blue/heather.jpg"
+  },
+  {
+   "id": "blue:tessa",
+   "name": "Tessa",
+   "img": "cards/blue/tessa.jpg"
+  }
+ ],
+ "wild": [
+  {
+   "id": "wild:will",
+   "name": "Will",
+   "img": "cards/wild/will.jpg"
+  },
+  {
+   "id": "wild:lenox",
+   "name": "Lenox",
+   "img": "cards/wild/lenox.jpg"
+  }
+ ]
+}
