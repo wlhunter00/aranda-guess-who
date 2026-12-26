@@ -82,9 +82,10 @@ export function useLobby(session: Session, onRefused: (code: ErrorCode | 'closed
 
   const send = useCallback((msg: ClientMessage) => {
     const ws = socket.current
-    if (msg.type !== 'leave') return ws?.send(JSON.stringify(msg))
-    leaving.current = true
-    if (ws?.readyState === WebSocket.OPEN) ws.send(LEAVE)
+    // Nothing is queued while the link is down: a move sent late could land after the table has changed.
+    const open = ws?.readyState === WebSocket.OPEN
+    if (msg.type === 'leave') leaving.current = true
+    if (open) ws.send(JSON.stringify(msg))
   }, [])
   return { view, link, send }
 }
