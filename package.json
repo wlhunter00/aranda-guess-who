@@ -10,7 +10,7 @@
     "start": "wrangler dev --port 8787 --ip 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "sounds": "node scripts/make_sounds.mjs"
+    "sounds": "python3 scripts/make_sounds.py"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.0",
@@ -28,7 +28,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "jsfxr": "^1.4.1",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
