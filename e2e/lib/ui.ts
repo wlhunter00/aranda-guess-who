@@ -180,6 +180,25 @@ export async function expectGameLaidOut(page: Page) {
   }).toPass({ timeout: 5000 });
 }
 
+export async function expectPracticePanelFits(page: Page) {
+  await expect(async () => {
+    const spilled = await page.evaluate(() => {
+      const panel = document.querySelector('.panel')!.getBoundingClientRect();
+      const wide = [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')]
+        .filter((e) => e.getBoundingClientRect().left < panel.left - 0.5 || e.getBoundingClientRect().right > panel.right + 0.5);
+      const low = [...document.querySelectorAll('.panel .panel-actions button')]
+        .filter((e) => e.getBoundingClientRect().bottom > Math.min(panel.bottom, innerHeight) + 0.5);
+      const card = document.querySelector('.panel-secret')!.getBoundingClientRect();
+      const onCard = [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.top < card.bottom - 0.5 && r.bottom > card.top + 0.5 && r.left < card.right - 0.5 && r.right > card.left + 0.5;
+      });
+      return [...new Set([...wide, ...low, ...onCard])].map((e) => (e.textContent ?? '').trim());
+    });
+    expect(spilled).toEqual([]);
+  }).toPass({ timeout: 5000 });
+}
+
 /** The result screen: its title, the revealed card and every button are on screen, or a scroll of the screen reaches them. */
 export async function expectResultReachable(page: Page) {
   await expect(async () => {
