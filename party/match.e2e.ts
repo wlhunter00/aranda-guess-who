@@ -356,7 +356,10 @@ test('a turn that runs out of time passes to the other player', async () => {
   await guest.until('the turn to pass', () => guest.game.turn !== first, allowed + 5000)
   expect(Date.now() - startedAt).toBeGreaterThanOrEqual(allowed - 1000)
   expect(guest.game).toMatchObject({ turn: otherSeat(first), step: 'ask', question: null, timeouts: 1 })
-  expect(guest.game.deadline! - guest.view.now).toBe(15_000)
+  // the view is stamped a moment after the deadline is set, so a full step can read a few ms short
+  const fresh = guest.game.deadline! - guest.view.now
+  expect(fresh).toBeLessThanOrEqual(15_000)
+  expect(fresh).toBeGreaterThan(14_900)
   log(`  ${first} let the clock run out after ${Math.round((Date.now() - startedAt) / 1000)}s: turn passed`)
 
   // The player who ran out cannot ask any more; the other one can.
