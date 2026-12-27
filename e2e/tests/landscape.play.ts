@@ -67,6 +67,19 @@ for (const generation of ['blue', 'red'] as const) {
   });
 }
 
+test('landscape phone, turn timer on: the countdown fits the top bar at every size', async ({ host, guest }, info) => {
+  await startMatch(host, guest, { generation: 'blue', timer: 90 });
+  await waitForTurn(host, guest);
+  for (const size of LANDSCAPE) {
+    await guest.page.setViewportSize(size);
+    await expect(ui.turnClock(guest.page)).toBeVisible();
+    await expectGameLaidOut(guest.page);
+    // the clock never holds still, so a single frame rather than `shots`
+    await info.attach(`landscape-timer-${size.width}x${size.height}`, { body: await guest.page.screenshot(), contentType: 'image/png' });
+  }
+  for (const p of [host, guest] as Player[]) expect(p.errors, `${p.who} browser errors`).toEqual([]);
+});
+
 test('landscape phone, practice table: the buttons fit in the panel without a scroll', async ({ guest }, info) => {
   await guest.page.goto('/');
   await guest.page.getByTestId('practice').click();

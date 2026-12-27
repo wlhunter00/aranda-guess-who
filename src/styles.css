@@ -138,6 +138,51 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 /* turn panel */
 .turn-pill { transition: background 0.25s, color 0.25s; }
 .turn-pill.is-you { background: var(--accent); color: var(--accent-ink); }
+.turn-pill { display: inline-flex; align-items: center; gap: 0.5em; }
+.turn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.topbar-mid .turn-pill.has-clock { overflow: visible; padding-right: 0.2em; }
+
+/* turn clock: sized in em so it follows the pill through every breakpoint */
+.turn-clock { --clock: #fff; position: relative; flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; margin: -0.35em 0; border-radius: 50%; background: #17152a; color: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); transition: box-shadow 0.3s; }
+.turn-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.turn-clock circle { fill: none; stroke-width: 3.4; }
+.clock-track { stroke: rgba(255, 255, 255, 0.16); }
+.clock-ring { stroke: var(--clock); stroke-linecap: round; transition: stroke-dashoffset 0.1s linear, stroke 0.4s; }
+.turn-clock b { grid-area: 1 / 1; font: 700 0.9em/1 var(--text); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.turn-clock.is-warn { --clock: #ffb020; }
+.turn-clock.is-hot { --clock: #ff4d4d; color: #ffd9d6; animation: clock-beat 1s cubic-bezier(0.3, 0, 0.3, 1) infinite; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(255, 77, 77, 0.35), 0 0 14px 2px rgba(255, 77, 77, 0.7); }
+@keyframes clock-beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.22); } 30% { transform: scale(1); } }
+.hurry-edge { position: fixed; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(255, 77, 77, 0.75), inset 0 0 70px 6px rgba(255, 60, 60, 0.6); animation: hurry 1s ease-in-out infinite; }
+@keyframes hurry { 0%, 100% { opacity: 0.25; } 15% { opacity: 1; } }
+
+.timeup { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 2.5vmin, 16px); background: radial-gradient(closest-side, rgba(18, 16, 30, 0.6), rgba(18, 16, 30, 0)); }
+.timeup-wave { position: absolute; left: 50%; top: 50%; width: min(46vw, 46dvh); aspect-ratio: 1; margin: calc(min(46vw, 46dvh) / -2) 0 0 calc(min(46vw, 46dvh) / -2); border-radius: 50%; border: 6px solid #ff4d4d; }
+.timeup-title { position: relative; font: 400 clamp(44px, 13vmin, 88px) var(--display); line-height: 1; white-space: nowrap; color: #ff4d4d; -webkit-text-stroke: 6px #fff; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.45); }
+.timeup-sub { position: relative; padding: 4px 16px; border-radius: 999px; background: #17152a; color: #fff; font: 700 clamp(16px, 4.5vmin, 22px) var(--text); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+
+/* lobby: turn timer picker */
+.timer-picker { display: flex; flex-direction: column; gap: 6px; }
+.timer-row { display: flex; align-items: center; gap: 12px; }
+.timer-dial { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; }
+.timer-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.timer-dial circle { fill: none; stroke-width: 4.5; }
+.dial-track { stroke: rgba(255, 255, 255, 0.18); }
+.dial-ring { stroke: var(--accent); stroke-linecap: round; filter: drop-shadow(0 0 4px var(--accent)); }
+.timer-dial .dial-knob { fill: #fff; stroke: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+.timer-dial.is-off .dial-ring, .timer-dial.is-off .dial-knob { opacity: 0; }
+.dial-label { grid-area: 1 / 1; font: 400 20px/1 var(--display); font-variant-numeric: tabular-nums; }
+.dial-off { font-size: 26px; opacity: 0.75; }
+.dial-spark { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.dial-spark i { position: absolute; left: -1.5px; top: -4px; width: 3px; height: 8px; border-radius: 2px; background: var(--accent); }
+.timer-options { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.timer-options.is-disabled { opacity: 0.8; }
+.timer-opt { position: relative; min-height: 40px; padding: 0; border: 0; border-radius: 999px; background: none; color: #fff; font: 700 17px var(--text); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: color 0.2s; }
+.timer-opt:disabled { cursor: default; }
+.timer-opt > span { position: relative; }
+.timer-opt.is-active { color: var(--accent-ink); }
+.timer-opt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.timer-opt .timer-thumb { position: absolute; inset: 0; border-radius: 999px; background: var(--accent); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.timer-note { font-size: 15px; }
 .panel-state { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .panel-status, .panel-sub { overflow-wrap: anywhere; }
 .panel-count { font-size: 15px; }
@@ -160,6 +205,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
   .panel-main { width: 100%; gap: 10px; }
 }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) and (min-height: 600px) {
+  .turn-pill.has-clock { font-size: 18px; }
   .game { gap: 12px 18px; }
   .panel { padding: 18px; gap: 16px; }
   .panel-status { font-size: 24px; }
@@ -214,6 +260,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
   :root, .tile-face, .btn { transition: none; }
+  .turn-clock.is-hot, .hurry-edge { animation: none; }
 }
 @media (max-width: 420px) { .topbar-logo .bubble-title.logo-compact { height: 32px; } .topbar-logo { height: 32px; } }
 /* phones: no room for two pills side by side, so while "Reconnecting…" or "… is away" shows the pills stack and the logo

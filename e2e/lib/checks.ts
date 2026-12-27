@@ -69,8 +69,11 @@ export const setPhase = (phase: string, ...players: Player[]) => players.forEach
 
 export type Deal = { code: string; board: string[]; hostSecret: string; guestSecret: string; safe: string[] };
 
-/** Host creates a lobby, guest joins by link, host picks the deck and starts. Recording phase becomes `r1:hidden`. */
-export async function startMatch(host: Player, guest: Player, deck: { generation: string; wild?: boolean }): Promise<Deal> {
+/**
+ * Host creates a lobby, guest joins by link, host picks the deck and starts. Recording phase becomes `r1:hidden`.
+ * The turn timer is off unless `timer` gives its seconds, so a slow step in a test never loses the turn.
+ */
+export async function startMatch(host: Player, guest: Player, deck: { generation: string; wild?: boolean; timer?: number }): Promise<Deal> {
   await host.page.goto('/');
   await press(host, ui.createLobby(host.page));
   await expect(ui.lobbyCode(host.page)).toHaveText(/^[A-Z]{4}$/);
@@ -84,6 +87,10 @@ export async function startMatch(host: Player, guest: Player, deck: { generation
     await ui.wildToggle(host.page).check();
     await expect(ui.wildToggle(guest.page)).toBeChecked();
   }
+  const timer = deck.timer ?? 0;
+  await expect(ui.timerPicker(guest.page)).toHaveAttribute('data-seconds', '30');
+  await press(host, ui.timerOption(host.page, timer));
+  await expect(ui.timerPicker(guest.page)).toHaveAttribute('data-seconds', String(timer));
   setPhase('r1:hidden', host, guest);
   await press(host, ui.startGame(host.page));
 

@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { otherSeat, type ClientMessage, type LobbyView, type Seat } from '../../shared/protocol'
 import { TopBar } from '../components/TopBar'
 import { GenerationPicker } from '../components/GenerationPicker'
+import { TimerPicker } from '../components/TurnTimer'
 import { play } from '../sound'
 import type { Link } from '../net'
 
@@ -70,6 +71,8 @@ export function Lobby({ view, link, send, onLeave }: Props) {
           disabled={!host || link !== 'open'}
           onChange={(next) => send({ type: 'configure', settings: { generation: next.generation, wildCards: next.wild } })}
         />
+        <p className="eyebrow">{host ? 'Turn timer' : 'Turn timer (the host picks)'}</p>
+        <TimerPicker seconds={view.settings.turnSeconds} disabled={!host || link !== 'open'} onChange={(turnSeconds) => send({ type: 'configure', settings: { turnSeconds } })} />
         {host ? (
           <button
             className="btn btn-primary btn-big"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClientMessage, Seat } from '../shared/protocol'
-import { MIN_CLIENT_VERSION, PROTOCOL_VERSION, isSupportedClient, isValidCode, normalizeCode, otherSeat } from '../shared/protocol'
+import { DEFAULT_TURN_SECONDS, REVEAL_GRACE_MS, MIN_CLIENT_VERSION, PROTOCOL_VERSION, isSupportedClient, isValidCode, normalizeCode, otherSeat } from '../shared/protocol'
 import {
   applyMessage,
   boardFor,
@@ -11,6 +11,9 @@ import {
   seatOf,
   setConnected,
   viewFor,
+  expire,
+  pauseClock,
+  resumeClock,
   type LobbyState,
   type Rng,
 } from './game'
@@ -96,7 +99,7 @@ describe('settings and start', () => {
     expectError(() => send(state, 'guest', { type: 'configure', settings: { generation: 'red' } }), 'not_host')
     expectError(() => send(state, 'guest', { type: 'start' }), 'not_host')
     send(state, 'host', { type: 'configure', settings: { generation: 'blue', wildCards: true } })
-    expect(state.settings).toEqual({ generation: 'blue', wildCards: true })
+    expect(state.settings).toEqual({ generation: 'blue', wildCards: true, turnSeconds: 30 })
   })
 
   it('rejects unknown generations', () => {
@@ -115,8 +118,8 @@ describe('settings and start', () => {
 
   it('deals 24 cards of one generation, 26 with wild cards', () => {
     for (const generation of ['grey', 'red', 'yellow', 'blue'] as const) {
-      expect(boardFor({ generation, wildCards: false })).toHaveLength(24)
-      const withWild = boardFor({ generation, wildCards: true })
+      expect(boardFor({ generation, wildCards: false, turnSeconds: 0 })).toHaveLength(24)
+      const withWild = boardFor({ generation, wildCards: true, turnSeconds: 0 })
       expect(withWild).toHaveLength(26)
       expect(withWild).toContain('wild:will')
       expect(withWild).toContain('wild:lenox')
@@ -346,5 +349,87 @@ describe('client version check', () => {
     expect(isSupportedClient(String(MIN_CLIENT_VERSION - 1))).toBe(false)
     expect(isSupportedClient('abc')).toBe(false)
     expect(isSupportedClient('')).toBe(false)
+  })
+})
+
+describe('turn timer', () => {
+  const T0 = 1_000_000
+  /** Host starts at T0; the first step also gets the reveal grace. */
+  function timed(seconds?: number): LobbyState {
+    const state = twoPlayers()
+    if (seconds !== undefined) send(state, 'host', { type: 'configure', settings: { turnSeconds: seconds } })
+    applyMessage(state, 'host', { type: 'start' }, seq(0, 0, 0), T0)
+    return state
+  }
+
+  it('is 30 seconds unless the host changes it, and only to a listed value', () => {
+    const state = twoPlayers()
+    expect(state.settings.turnSeconds).toBe(DEFAULT_TURN_SECONDS)
+    expect(DEFAULT_TURN_SECONDS).toBe(30)
+    send(state, 'host', { type: 'configure', settings: { turnSeconds: 60 } })
+    expect(viewFor(state, 'guest').settings.turnSeconds).toBe(60)
+    expectError(() => send(state, 'host', { type: 'configure', settings: { turnSeconds: 7 } }), 'bad_request')
+    expectError(() => send(state, 'guest', { type: 'configure', settings: { turnSeconds: 15 } }), 'not_host')
+  })
+
+  it('gives every step a deadline, with extra time for the first', () => {
+    const state = timed()
+    expect(state.game!.deadline).toBe(T0 + 30_000 + REVEAL_GRACE_MS)
+    applyMessage(state, 'host', { type: 'ask', text: 'Glasses?' }, undefined, T0 + 5000)
+    expect(viewFor(state, 'guest', T0 + 5000)).toMatchObject({ now: T0 + 5000, game: { deadline: T0 + 35_000 } })
+    applyMessage(state, 'guest', { type: 'answer', yes: true }, undefined, T0 + 6000)
+    expect(state.game!.deadline).toBe(T0 + 36_000)
+    applyMessage(state, 'host', { type: 'endTurn' }, undefined, T0 + 7000)
+    expect(state.game!.deadline).toBe(T0 + 37_000)
+  })
+
+  it('passes the turn when the asker runs out of time', () => {
+    const state = timed(15)
+    const deadline = state.game!.deadline!
+    expect(expire(state, deadline - 1)).toBe(false)
+    expect(state.game!.turn).toBe('host')
+    expect(expire(state, deadline)).toBe(true)
+    expect(state.game).toMatchObject({ turn: 'guest', step: 'ask', question: null, timeouts: 1, deadline: deadline + 15_000 })
+    expect(state.game!.log).toEqual([])
+    expectError(() => send(state, 'host', { type: 'ask' }), 'not_your_turn')
+  })
+
+  it('ends the turn when the review runs out, and waits for an answer however long it takes', () => {
+    const state = timed()
+    applyMessage(state, 'host', { type: 'ask' }, undefined, T0)
+    expect(expire(state, T0 + 999_000)).toBe(false)
+    expect(state.game).toMatchObject({ turn: 'host', step: 'answer' })
+    applyMessage(state, 'guest', { type: 'answer', yes: false }, undefined, T0 + 999_000)
+    expect(expire(state, T0 + 999_000 + 30_000)).toBe(true)
+    expect(state.game).toMatchObject({ turn: 'guest', step: 'ask', timeouts: 1 })
+    expect(state.game!.log).toHaveLength(1)
+  })
+
+  it('has no deadline when off, or once the game is over', () => {
+    const off = timed(0)
+    expect(off.game!.deadline).toBeNull()
+    expect(expire(off, T0 + 999_000)).toBe(false)
+    const state = timed()
+    send(state, 'host', { type: 'guess', cardId: state.game!.cards[1] })
+    expect(state.game!.deadline).toBeNull()
+    expect(expire(state, T0 + 999_000)).toBe(false)
+  })
+
+  it('stops while nobody is connected and restarts with a full step', () => {
+    const state = timed()
+    expect(pauseClock(state)).toBe(true)
+    expect(expire(state, T0 + 999_000)).toBe(false)
+    expect(resumeClock(state, T0 + 500_000)).toBe(true)
+    expect(state.game!.deadline).toBe(T0 + 530_000)
+    expect(resumeClock(state, T0 + 600_000)).toBe(false)
+  })
+
+  it('plays a lobby stored before the timer existed with no timer', () => {
+    const state = started()
+    delete (state.settings as Partial<typeof state.settings>).turnSeconds
+    delete state.game!.deadline
+    delete state.game!.timeouts
+    send(state, 'host', { type: 'ask' })
+    expect(viewFor(state, 'host')).toMatchObject({ settings: { turnSeconds: 0 }, game: { deadline: null, timeouts: 0 } })
   })
 })

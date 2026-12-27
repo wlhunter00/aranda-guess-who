@@ -22,6 +22,8 @@ export interface LobbySettings {
   generation: Generation
   /** Adds Will and Lenox to the board (26 cards instead of 24). */
   wildCards: boolean
+  /** Seconds each step of a turn may take; 0 turns the timer off. One of TURN_TIMER_OPTIONS. */
+  turnSeconds: number
 }
 
 export interface PlayerView {
@@ -68,6 +70,14 @@ export interface GameView {
   myFlipped: CardId[]
   log: LogEntry[]
   result: GameResult | null
+  /**
+   * When the current step runs out, in ms on the server clock (compare with `LobbyView.now`); null
+   * with the timer off or stopped. Out of time in `ask` the turn passes with no question, in
+   * `review` the turn ends. In `answer` nothing is forced: only the opponent knows the answer.
+   */
+  deadline: number | null
+  /** How many turns in this game were passed on by the clock. */
+  timeouts: number
 }
 
 /** Full snapshot for one player, sent after every change. */
@@ -76,6 +86,8 @@ export interface LobbyView {
   phase: Phase
   settings: LobbySettings
   you: Seat
+  /** Server clock (ms) when this snapshot was made. */
+  now: number
   players: Record<Seat, PlayerView | null>
   /** null while in the `lobby` phase. */
   game: GameView | null
@@ -161,8 +173,9 @@ export const CLOSE_UPDATE_REQUIRED = 4010
  * MIN_CLIENT_VERSION once the server stops accepting those clients (an open tab or an installed
  * app can be older than the server). A client that sends no `v` predates the check.
  */
-export const PROTOCOL_VERSION = 1
-export const MIN_CLIENT_VERSION = 1
+// 2: the turn timer. A version 1 client shows no clock and cannot change the setting.
+export const PROTOCOL_VERSION = 2
+export const MIN_CLIENT_VERSION = 2
 export function isSupportedClient(v: string | null): boolean {
   if (v === null) return true
   const n = Number(v)
@@ -179,7 +192,12 @@ export const MAX_QUESTION_LENGTH = 200
 export const MIN_PLAYER_ID_LENGTH = 8
 export const MAX_PLAYER_ID_LENGTH = 64
 
-export const DEFAULT_SETTINGS: LobbySettings = { generation: 'grey', wildCards: false }
+export const TURN_TIMER_OPTIONS = [0, 15, 30, 60, 90] as const
+export const DEFAULT_TURN_SECONDS = 30
+/** Added to the first step of a game, while each player's mystery card is being shown. */
+export const REVEAL_GRACE_MS = 4000
+
+export const DEFAULT_SETTINGS: LobbySettings = { generation: 'grey', wildCards: false, turnSeconds: DEFAULT_TURN_SECONDS }
 
 /** Upper-cases and strips anything that is not a code letter. */
 export function normalizeCode(input: string): string {

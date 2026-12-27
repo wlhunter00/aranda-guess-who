@@ -3,6 +3,7 @@
 Run: python3 scripts/make_sounds.py
 """
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -140,6 +141,16 @@ def turn():
     return mix(0.6, (0, bell(81, 0.6, 7), 0.8), (0, bell(88, 0.5, 9), 0.25))
 
 
+def tick():
+    """Last seconds of a turn: one dry woodblock knock."""
+    return mix(0.12, (0, marimba(91, 0.1, 42), 1.0), (0, tap(), 0.3))
+
+
+def timeup():
+    """The clock ran out: three quick steps down."""
+    return mix(0.75, (0, marimba(79, 0.2, 14), 0.9), (0.1, marimba(74, 0.22, 13), 0.9), (0.2, marimba(67, 0.5, 7), 1.0), (0.2, soft(55, 0.45, bend=-1.5), 0.5))
+
+
 def reveal():
     n = int(SR * 0.55)
     swell = noise(0.55, lo=1800) * np.linspace(0, 1, n) ** 3
@@ -206,6 +217,7 @@ def music():
 SFX = {
     "flip": flip, "unflip": unflip, "deal": deal, "click": tap, "select": select, "question": question,
     "yes": yes, "no": no, "turn": turn, "reveal": reveal, "win": win, "lose": lose,
+    "tick": tick, "timeup": timeup,
 }
 
 
@@ -223,8 +235,12 @@ def encode(name, x, peak, args_by_ext):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    only = sys.argv[1:]
     for name, fn in SFX.items():
+        if only and name not in only:
+            continue
         encode(name, fn(), 0.8, {"mp3": ["-c:a", "libmp3lame", "-b:a", "96k"]})
-    encode("music", music(), 0.5, {"webm": ["-c:a", "libopus", "-b:a", "48k"], "mp3": ["-c:a", "libmp3lame", "-b:a", "80k"]})
+    if not only:
+        encode("music", music(), 0.5, {"webm": ["-c:a", "libopus", "-b:a", "48k"], "mp3": ["-c:a", "libmp3lame", "-b:a", "80k"]})
     for p in sorted(OUT.iterdir()):
         print(f"{p.name:14s} {p.stat().st_size / 1024:6.1f} KB")

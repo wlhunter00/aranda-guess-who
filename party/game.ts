@@ -4,6 +4,8 @@ import {
   DEFAULT_SETTINGS,
   MAX_NAME_LENGTH,
   MAX_QUESTION_LENGTH,
+  REVEAL_GRACE_MS,
+  TURN_TIMER_OPTIONS,
   otherSeat,
   type CardId,
   type ClientMessage,
@@ -44,6 +46,9 @@ export interface GameState {
   answer: boolean | null
   log: LogEntry[]
   result: GameResult | null
+  /** See GameView.deadline. Absent in games stored before the timer existed. */
+  deadline?: number | null
+  timeouts?: number
 }
 
 export interface LobbyState {
@@ -127,7 +132,51 @@ export function boardFor(settings: LobbySettings): CardId[] {
   return deckFor(settings.generation, settings.wildCards)
 }
 
-function deal(state: LobbyState, rng: Rng): void {
+/** Starts the clock for the step the game is now in. */
+function startClock(state: LobbyState, now: number, grace = 0): void {
+  const game = state.game!
+  const seconds = state.settings.turnSeconds ?? 0
+  game.deadline = seconds > 0 ? now + seconds * 1000 + grace : null
+}
+
+function passTurn(state: LobbyState, now: number): void {
+  const game = state.game!
+  game.turn = otherSeat(game.turn)
+  game.step = 'ask'
+  game.question = null
+  game.answer = null
+  startClock(state, now)
+}
+
+/**
+ * Applies a step running out of time, `slack` ms after its deadline. Mutates `state`; returns
+ * whether anything changed. Out of
+ * time in `ask` or `review` the turn passes; in `answer` the question waits for its answer.
+ */
+export function expire(state: LobbyState, now: number, slack = 0): boolean {
+  const game = state.game
+  if (state.phase !== 'playing' || !game || game.deadline == null || now < game.deadline + slack) return false
+  if (game.step === 'answer') return false
+  game.timeouts = (game.timeouts ?? 0) + 1
+  passTurn(state, now)
+  return true
+}
+
+/** Stops the clock while nobody is at the table. Returns whether anything changed. */
+export function pauseClock(state: LobbyState): boolean {
+  if (state.phase !== 'playing' || !state.game || state.game.deadline == null) return false
+  state.game.deadline = null
+  return true
+}
+
+/** Starts a stopped clock again with a full step. Returns whether anything changed. */
+export function resumeClock(state: LobbyState, now: number): boolean {
+  if (state.phase !== 'playing' || !state.game || state.game.deadline != null) return false
+  startClock(state, now)
+  return state.game.deadline != null
+}
+
+function deal(state: LobbyState, rng: Rng, now: number): void {
   const cards = boardFor(state.settings)
   const pick = () => Math.min(cards.length - 1, Math.floor(rng() * cards.length))
   const hostSecret = cards[pick()]
@@ -148,14 +197,18 @@ function deal(state: LobbyState, rng: Rng): void {
     answer: null,
     log: [],
     result: null,
+    deadline: null,
+    timeouts: 0,
   }
   state.phase = 'playing'
+  startClock(state, now, REVEAL_GRACE_MS)
   for (const seat of ['host', 'guest'] as const) state.players[seat]!.wantsRematch = false
 }
 
 function finish(state: LobbyState, winner: Seat, reason: EndReason): void {
   const game = state.game!
   game.result = { winner, reason, secrets: { ...game.secrets } }
+  game.deadline = null
   state.phase = 'finished'
 }
 
@@ -179,7 +232,7 @@ function onBoard(game: GameState, cardId: unknown): CardId {
  * Applies one client message from `seat`. Mutates `state`; throws RuleError
  * (leaving `state` untouched) when the move is not allowed.
  */
-export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, rng: Rng = Math.random): void {
+export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, rng: Rng = Math.random, now: number = Date.now()): void {
   if (!state.players[seat]) fail('bad_request', 'You are not seated in this lobby.')
   switch (msg?.type) {
     case 'configure': {
@@ -196,6 +249,10 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
         if (typeof s.wildCards !== 'boolean') fail('bad_request', 'wildCards must be true or false.')
         next.wildCards = s.wildCards
       }
+      if (s.turnSeconds !== undefined) {
+        if (!(TURN_TIMER_OPTIONS as readonly number[]).includes(s.turnSeconds)) fail('bad_request', 'Unknown turn timer.')
+        next.turnSeconds = s.turnSeconds
+      }
       state.settings = next
       return
     }
@@ -203,7 +260,7 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
       if (seat !== 'host') fail('not_host', 'Only the host can start the game.')
       if (state.phase !== 'lobby') fail('wrong_phase', 'The game has already started.')
       if (!state.players.host || !state.players.guest) fail('need_two_players', 'Waiting for a second player.')
-      deal(state, rng)
+      deal(state, rng, now)
       return
     }
     case 'ask': {
@@ -213,6 +270,7 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
       game.question = { by: seat, text: (msg.text ?? '').trim().slice(0, MAX_QUESTION_LENGTH) }
       game.answer = null
       game.step = 'answer'
+      startClock(state, now)
       return
     }
     case 'answer': {
@@ -223,6 +281,7 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
       game.answer = msg.yes
       game.log.push({ kind: 'question', by: game.turn, text: game.question!.text, answer: msg.yes })
       game.step = 'review'
+      startClock(state, now)
       return
     }
     case 'flip': {
@@ -237,10 +296,7 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
     case 'endTurn': {
       const game = playing(state)
       myTurn(game, seat, 'review')
-      game.turn = otherSeat(seat)
-      game.step = 'ask'
-      game.question = null
-      game.answer = null
+      passTurn(state, now)
       return
     }
     case 'guess': {
@@ -256,7 +312,7 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
       if (state.phase !== 'finished') fail('wrong_phase', 'The game is not over.')
       state.players[seat]!.wantsRematch = true
       const other = state.players[otherSeat(seat)]
-      if (other?.wantsRematch) deal(state, rng)
+      if (other?.wantsRematch) deal(state, rng, now)
       return
     }
     case 'leave': {
@@ -278,9 +334,9 @@ export function applyMessage(state: LobbyState, seat: Seat, msg: ClientMessage, 
 }
 
 /** Runs a message against a copy so a rejected move cannot half-apply. */
-export function reduce(state: LobbyState, seat: Seat, msg: ClientMessage, rng: Rng = Math.random): LobbyState {
+export function reduce(state: LobbyState, seat: Seat, msg: ClientMessage, rng: Rng = Math.random, now: number = Date.now()): LobbyState {
   const next = structuredClone(state)
-  applyMessage(next, seat, msg, rng)
+  applyMessage(next, seat, msg, rng, now)
   return next
 }
 
@@ -296,13 +352,14 @@ function playerView(state: LobbyState, seat: Seat): PlayerView | null {
 }
 
 /** What `seat` is allowed to see. The opponent's secret, flips and id stay out. */
-export function viewFor(state: LobbyState, seat: Seat): LobbyView {
+export function viewFor(state: LobbyState, seat: Seat, now: number = Date.now()): LobbyView {
   const game = state.game
   return {
     code: state.code,
     phase: state.phase,
-    settings: { ...state.settings },
+    settings: { ...state.settings, turnSeconds: state.settings.turnSeconds ?? 0 },
     you: seat,
+    now,
     players: { host: playerView(state, 'host'), guest: playerView(state, 'guest') },
     game: game && {
       round: game.round,
@@ -315,6 +372,8 @@ export function viewFor(state: LobbyState, seat: Seat): LobbyView {
       myFlipped: [...game.flipped[seat]],
       log: game.log.map((entry) => ({ ...entry })),
       result: game.result && { ...game.result, secrets: { ...game.result.secrets } },
+      deadline: game.deadline ?? null,
+      timeouts: game.timeouts ?? 0,
     },
   }
 }

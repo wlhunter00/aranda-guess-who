@@ -14,6 +14,10 @@ export const ui = {
   lobbyLink: (p: Page) => id(p, 'lobby-link'),
   generation: (p: Page, gen: string) => id(p, `generation-${gen}`),
   wildToggle: (p: Page) => id(p, 'wild-toggle'),
+  timerPicker: (p: Page) => id(p, 'timer-picker'),
+  timerOption: (p: Page, seconds: number) => id(p, `timer-${seconds}`),
+  turnClock: (p: Page) => id(p, 'turn-clock'),
+  timeUp: (p: Page) => id(p, 'time-up'),
   startGame: (p: Page) => id(p, 'start-game'),
   board: (p: Page) => id(p, 'board'),
   tiles: (p: Page) => p.locator('[data-testid="board"] [data-testid^="tile-"]'),
@@ -158,6 +162,13 @@ export async function expectGameLaidOut(page: Page) {
         if (r.top < bar.bottom - 0.5 || barParts.some((b) => hit(r, b))) out.push(`${name} under the top bar`);
         if (hit(r, panel)) out.push(`${name} under the panel`);
         if (r.left < -0.5 || r.right > vw + 0.5 || r.bottom > vh + 0.5) out.push(`${name} off screen`);
+      }
+      const clock = document.querySelector('[data-testid="turn-clock"]');
+      if (clock) {
+        const r = box(clock);
+        if (r.width < 18) out.push('turn clock too small to read');
+        if (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > bar.bottom + 0.5) out.push('turn clock outside the top bar');
+        if ([...document.querySelectorAll('.topbar-logo, .topbar .icon-btn, .topbar .status-pill')].some((e) => hit(r, box(e)))) out.push('turn clock over another part of the top bar');
       }
       const card = box(document.querySelector('[data-testid="mystery-card"]')!);
       const parts = [...document.querySelectorAll('.panel-state > *, .panel-count')];

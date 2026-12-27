@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { CARDS, GENERATION_LABEL } from '../../shared/cards'
 import { MAX_QUESTION_LENGTH, otherSeat, type ClientMessage, type GameView, type LobbyView } from '../../shared/protocol'
@@ -7,6 +7,7 @@ import { TopBar } from '../components/TopBar'
 import { MysteryCard } from '../components/MysteryCard'
 import { GenerationPicker } from '../components/GenerationPicker'
 import { GuessOverlay, ResultOverlay, RevealOverlay } from '../components/Overlays'
+import { TimeUpBanner, TurnClock } from '../components/TurnTimer'
 import { play } from '../sound'
 import type { Link } from '../net'
 
@@ -79,6 +80,22 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   useEffect(() => {
     first.current = false
   }, [])
+
+  // The server's deadline, moved onto this device's clock.
+  const endsAt = useMemo(() => (game.deadline == null ? null : Date.now() + game.deadline - view.now), [game.deadline, view.now])
+  const timeouts = useRef(game.timeouts)
+  const [timeUp, setTimeUp] = useState<{ id: string; mine: boolean } | null>(null)
+  useEffect(() => {
+    const ranOut = game.timeouts > timeouts.current
+    timeouts.current = game.timeouts
+    if (!ranOut) return
+    // the turn has already passed, so the player it is not on now is the one who ran out
+    setTimeUp({ id: `${game.round}-${game.timeouts}`, mine: !myTurn })
+    if (!myTurn) play('timeup')
+    const id = setTimeout(() => setTimeUp(null), 1900)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.timeouts])
 
   const press = useCallback(
     (id: string) => {
@@ -227,8 +244,9 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   return (
     <div className="screen game">
       <TopBar onHome={onLeave}>
-        <span className={`pill turn-pill${myTurn ? ' is-you' : ''}`} data-testid="turn-indicator" data-turn={myTurn ? 'you' : 'opponent'} data-step={step}>
-          {myTurn ? 'Your turn' : `${theirName}'s turn`}
+        <span className={`pill turn-pill${myTurn ? ' is-you' : ''}${endsAt !== null ? ' has-clock' : ''}`} data-testid="turn-indicator" data-turn={myTurn ? 'you' : 'opponent'} data-step={step}>
+          <span className="turn-label">{myTurn ? 'Your turn' : `${theirName}'s turn`}</span>
+          {endsAt !== null && <TurnClock endsAt={endsAt} total={view.settings.turnSeconds} mine={!revealing && (myTurn ? step !== 'answer' : step === 'answer')} />}
         </span>
         {link === 'reconnecting' ? <span className="pill status-pill">Reconnecting…</span> : opponent && !opponent.connected && <span className="pill status-pill">{theirName} is away</span>}
       </TopBar>
@@ -254,6 +272,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
           </div>
         </aside>
       </div>
+      <AnimatePresence>{timeUp && !result && <TimeUpBanner key={timeUp.id} mine={timeUp.mine} name={theirName} />}</AnimatePresence>
       <AnimatePresence>
         {revealing && !result && <RevealOverlay key={`reveal-${game.round}`} id={game.mySecret} onDone={() => setRevealing(false)} />}
         {guess && !result && (
