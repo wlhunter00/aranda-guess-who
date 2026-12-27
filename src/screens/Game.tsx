@@ -234,7 +234,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
       </TopBar>
       <div className="game-body" inert={blocked}>
         <Board cards={game.cards} flipped={flipped} round={game.round} picking={picking} onPress={press} />
-        <aside className="panel">
+        <aside className="panel match-panel">
           <div className="panel-secret">
             {!revealing && (
               <motion.div layoutId="mystery-card" className="secret-slot">

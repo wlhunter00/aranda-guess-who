@@ -161,6 +161,9 @@ export async function expectGameLaidOut(page: Page) {
       }
       const card = box(document.querySelector('[data-testid="mystery-card"]')!);
       const parts = [...document.querySelectorAll('.panel-state > *, .panel-count')];
+      for (const e of [...document.querySelectorAll('.panel-actions, .panel-count')]) {
+        if (box(e).bottom > Math.min(panel.bottom, vh) + 0.5) out.push(`"${(e.textContent ?? '').trim().slice(0, 30)}" needs a scroll`);
+      }
       // anything a scroll of the panel cannot bring into view is lost
       panelEl.scrollTop = panelEl.scrollHeight;
       for (const e of parts) {

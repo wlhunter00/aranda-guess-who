@@ -177,6 +177,12 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
   .panel { display: flex; flex-direction: column; align-items: center; padding: 8px 10px; gap: 6px; }
   .panel-secret { flex: none; width: clamp(48px, 17dvh, 68px); }
   .panel-main { flex: none; gap: 6px; }
+  /* in a match the count sits beside the card, so the question and its buttons fit without a scroll */
+  .match-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; justify-items: stretch; gap: 6px 12px; }
+  .match-panel .panel-secret { width: clamp(48px, 15dvh, 68px); }
+  .match-panel .panel-main { display: contents; }
+  .match-panel .panel-state { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
+  .match-panel .panel-count { grid-column: 2; grid-row: 1; }
   .result { display: grid; grid-template-columns: auto minmax(0, auto); grid-template-areas: 'card title' 'card hint' 'card foot'; align-content: safe center; justify-content: center; align-items: center; gap: 8px 28px; overflow-y: auto; }
   .result .result-title { grid-area: title; font-size: clamp(34px, 13dvh, 52px); }
   .result .overlay-hint { grid-area: hint; margin: 0; }

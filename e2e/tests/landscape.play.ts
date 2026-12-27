@@ -9,6 +9,8 @@ const LANDSCAPE = [
   // what is left of those once Safari's address bar and the notch insets are taken out
   { width: 750, height: 338 },
   { width: 720, height: 326 },
+  // and the strip above the home bar, which Playwright has no inset for
+  { width: 720, height: 313 },
 ];
 const QUESTION = 'Does your person have brown hair and wear glasses most days?';
 
@@ -34,7 +36,7 @@ for (const generation of ['blue', 'red'] as const) {
     if (mover === guest) {
       // The guest's ask prompt, then hand the turn to the host so the guest gets a question to answer.
       await atEachSize('ask', game);
-      await ui.questionInput(guest.page).fill('Is it you?');
+      await ui.questionInput(guest.page).fill(QUESTION);
       await press(guest, ui.askQuestion(guest.page));
       await press(host, ui.answerNo(host.page));
       await expect(ui.endTurn(guest.page)).toBeVisible();
@@ -64,3 +66,22 @@ for (const generation of ['blue', 'red'] as const) {
     for (const p of [host, guest] as Player[]) expect(p.errors, `${p.who} browser errors`).toEqual([]);
   });
 }
+
+test('landscape phone, practice table: every control stays inside the panel', async ({ guest }, info) => {
+  await guest.page.goto('/');
+  await guest.page.getByTestId('practice').click();
+  await expect(guest.page.getByTestId('mystery-card')).toBeVisible({ timeout: 15_000 });
+  for (const size of LANDSCAPE) {
+    await guest.page.setViewportSize(size);
+    await shots(info, `landscape-practice-${size.width}x${size.height}`, guest);
+    await expect(async () => {
+      const spilled = await guest.page.evaluate(() => {
+        const panel = document.querySelector('.panel')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')]
+          .filter((e) => e.getBoundingClientRect().left < panel.left - 0.5 || e.getBoundingClientRect().right > panel.right + 0.5)
+          .map((e) => (e.textContent ?? '').trim());
+      });
+      expect(spilled).toEqual([]);
+    }).toPass({ timeout: 5000 });
+  }
+});
