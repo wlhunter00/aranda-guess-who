@@ -80,7 +80,7 @@ test('landscape phone, turn timer on: the countdown fits the top bar at every si
   for (const p of [host, guest] as Player[]) expect(p.errors, `${p.who} browser errors`).toEqual([]);
 });
 
-test('landscape phone, practice table: every control stays inside the panel', async ({ guest }, info) => {
+test('landscape phone, practice table: the buttons fit in the panel without a scroll', async ({ guest }, info) => {
   await guest.page.goto('/');
   await guest.page.getByTestId('practice').click();
   await expect(guest.page.getByTestId('mystery-card')).toBeVisible({ timeout: 15_000 });
@@ -90,9 +90,16 @@ test('landscape phone, practice table: every control stays inside the panel', as
     await expect(async () => {
       const spilled = await guest.page.evaluate(() => {
         const panel = document.querySelector('.panel')!.getBoundingClientRect();
-        return [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')]
-          .filter((e) => e.getBoundingClientRect().left < panel.left - 0.5 || e.getBoundingClientRect().right > panel.right + 0.5)
-          .map((e) => (e.textContent ?? '').trim());
+        const wide = [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')]
+          .filter((e) => e.getBoundingClientRect().left < panel.left - 0.5 || e.getBoundingClientRect().right > panel.right + 0.5);
+        const low = [...document.querySelectorAll('.panel .panel-actions button')]
+          .filter((e) => e.getBoundingClientRect().bottom > Math.min(panel.bottom, innerHeight) + 0.5);
+        const card = document.querySelector('.panel-secret')!.getBoundingClientRect();
+        const onCard = [...document.querySelectorAll('.panel .panel-status, .panel .panel-sub, .panel button')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.top < card.bottom - 0.5 && r.bottom > card.top + 0.5 && r.left < card.right - 0.5 && r.right > card.left + 0.5;
+        });
+        return [...new Set([...wide, ...low, ...onCard])].map((e) => (e.textContent ?? '').trim());
       });
       expect(spilled).toEqual([]);
     }).toPass({ timeout: 5000 });

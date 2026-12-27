@@ -78,7 +78,7 @@ export function Practice({ onHome }: { onHome?: () => void }) {
       </TopBar>
       <div className="game-body" inert={revealing || guess !== null || result !== null}>
       <Board cards={round.board} flipped={flipped} round={round.n} picking={picking} onPress={press} />
-      <aside className="panel">
+      <aside className="panel practice-panel">
         <div className="panel-secret">{!revealing && <motion.div layoutId="mystery-card" className="secret-slot"><MysteryCard id={round.mine} foil label="Your card" testId="mystery-card" /></motion.div>}</div>
         <div className="panel-main">
           <p className="panel-status">{hint}</p>
