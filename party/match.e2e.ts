@@ -257,7 +257,9 @@ test('two scripted clients play a full match, reconnect, and rematch', async () 
 
   // The guest's phone locks mid-game and comes back.
   const secretBefore = guest.game.mySecret
-  guest.send({ type: 'flip', cardId: guest.game.cards[0], down: true })
+  // not the host's mystery card: the leak check below would find it in the guest's own flips
+  const tile = guest.game.cards.find((id) => id !== host.game.mySecret)!
+  guest.send({ type: 'flip', cardId: tile, down: true })
   await guest.until('flip', () => guest.game.myFlipped.length === 1)
   guest.drop()
   await host.until('guest offline', () => host.view.players.guest?.connected === false)
@@ -267,8 +269,8 @@ test('two scripted clients play a full match, reconnect, and rematch', async () 
   expect(guest.view.you).toBe('guest')
   expect(guest.view.phase).toBe('playing')
   expect(guest.game.mySecret).toBe(secretBefore)
-  expect(guest.game.myFlipped).toEqual([guest.game.cards[0]])
-  guest.send({ type: 'flip', cardId: guest.game.cards[0], down: false })
+  expect(guest.game.myFlipped).toEqual([tile])
+  guest.send({ type: 'flip', cardId: tile, down: false })
   await guest.until('unflip', () => guest.game.myFlipped.length === 0)
   // A second tab for the same player takes the seat over; the old socket is told to stop.
   const oldTab = guest
