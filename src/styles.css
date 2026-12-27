@@ -266,7 +266,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 /* A narrow phone has no room for the turn and the clock on one line: the label goes on two. */
 @media (max-width: 480px) and (orientation: portrait) {
   .topbar-mid .turn-pill.has-clock { padding-left: 10px; gap: 6px; }
-  .turn-pill.has-clock .turn-label { white-space: normal; text-align: center; font-size: 11px; line-height: 12px; max-height: 24px; letter-spacing: 0.04em; }
+  .turn-pill.has-clock .turn-label { white-space: normal; text-align: center; font-size: 11px; line-height: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; letter-spacing: 0.04em; }
 }
 @media (max-width: 360px) and (orientation: portrait) {
   .topbar:has(.turn-pill.has-clock) .topbar-logo, .topbar:has(.turn-pill.has-clock) .topbar-logo .bubble-title.logo-compact { height: 24px; }
