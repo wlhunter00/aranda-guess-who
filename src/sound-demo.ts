@@ -14,6 +14,8 @@ const USED_FOR: Record<SoundName, string> = {
   win: 'you win',
   lose: 'you lose',
   click: 'button tap',
+  tick: 'last seconds of a turn',
+  timeup: 'turn ran out of time',
 }
 
 function button(parent: string, label: string, hint: string, onClick: (b: HTMLButtonElement) => void) {

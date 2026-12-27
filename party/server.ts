@@ -16,7 +16,7 @@ import {
   type Seat,
   type ServerMessage,
 } from '../shared/protocol'
-import { RuleError, createLobby, join, reduce, seatOf, setConnected, viewFor, type LobbyState } from './game'
+import { RuleError, createLobby, expire, join, pauseClock, reduce, resumeClock, seatOf, setConnected, viewFor, type LobbyState } from './game'
 
 interface Env {
   /** Absent when the worker is deployed as the lobby server only (the client is on Vercel). */
@@ -28,6 +28,9 @@ interface Env {
 type PlayerConnection = Connection<{ playerId: string }>
 
 const STATE_KEY = 'lobby'
+const IDLE_KEY = 'idleAt'
+/** The turn passes this long after the clock shows zero, so a move made at the buzzer still counts. */
+const TIMEOUT_SLACK_MS = 400
 /** An untouched lobby is deleted after this long. */
 const IDLE_MS = 24 * 60 * 60 * 1000
 const MAX_MESSAGE_BYTES = 2048
@@ -81,6 +84,7 @@ export class Lobby extends Server<Env> {
       }
     }
     conn.setState({ playerId })
+    resumeClock(next, Date.now())
     await this.commit(next)
   }
 
@@ -98,7 +102,11 @@ export class Lobby extends Server<Env> {
 
     let next: LobbyState
     try {
-      next = reduce(this.lobby, seat, msg, secureRandom)
+      // A move that arrives after its step ran out, but before the alarm did, is too late.
+      const current = structuredClone(this.lobby)
+      const now = Date.now()
+      if (expire(current, now, TIMEOUT_SLACK_MS)) await this.commit(current)
+      next = reduce(current, seat, msg, secureRandom, now)
     } catch (err) {
       if (err instanceof RuleError) return this.sendError(conn, err.code, err.message)
       throw err
@@ -128,13 +136,28 @@ export class Lobby extends Server<Env> {
     return this.onClose(conn)
   }
 
+  /** One alarm serves both the turn timer and the cleanup of an untouched lobby. */
   async onAlarm() {
-    if ([...this.getConnections()].length > 0) {
-      await this.ctx.storage.setAlarm(Date.now() + IDLE_MS)
+    const now = Date.now()
+    const idleAt = (await this.ctx.storage.get<number>(IDLE_KEY)) ?? 0
+    const connected = [...this.getConnections()].length > 0
+    if (now >= idleAt && !connected) {
+      this.lobby = null
+      await this.ctx.storage.deleteAll()
       return
     }
-    this.lobby = null
-    await this.ctx.storage.deleteAll()
+    if (!this.lobby) return
+    const next = structuredClone(this.lobby)
+    // With nobody at the table the clock stops, and starts again when a player is back.
+    const changed = connected ? expire(next, now, TIMEOUT_SLACK_MS) : pauseClock(next)
+    if (changed || now >= idleAt) await this.commit(next)
+    else await this.schedule(next, idleAt)
+  }
+
+  private async schedule(lobby: LobbyState, idleAt: number) {
+    const game = lobby.game
+    const timed = lobby.phase === 'playing' && game?.deadline != null && game.step !== 'answer'
+    await this.ctx.storage.setAlarm(timed ? Math.min(idleAt, game!.deadline! + TIMEOUT_SLACK_MS) : idleAt)
   }
 
   private seatOfConnection(conn: PlayerConnection, lobby = this.lobby): Seat | null {
@@ -150,11 +173,12 @@ export class Lobby extends Server<Env> {
       await this.ctx.storage.deleteAll()
       return
     }
-    await this.ctx.storage.put(STATE_KEY, next)
-    await this.ctx.storage.setAlarm(Date.now() + IDLE_MS)
+    const now = Date.now()
+    await this.ctx.storage.put({ [STATE_KEY]: next, [IDLE_KEY]: now + IDLE_MS })
+    await this.schedule(next, now + IDLE_MS)
     for (const conn of this.getConnections<{ playerId: string }>()) {
       const seat = this.seatOfConnection(conn, next)
-      if (seat) this.send(conn, { type: 'state', state: viewFor(next, seat) })
+      if (seat) this.send(conn, { type: 'state', state: viewFor(next, seat, now) })
     }
   }
 

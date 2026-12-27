@@ -5,7 +5,9 @@ import { mkdirSync } from 'node:fs'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { CARDS } from '../shared/cards'
 import {
+  DEFAULT_TURN_SECONDS,
   MIN_CLIENT_VERSION,
+  REVEAL_GRACE_MS,
   PROTOCOL_VERSION,
   lobbySocketPath,
   otherSeat,
@@ -95,8 +97,8 @@ class Client {
     for (const waiter of this.waiters.splice(0)) waiter()
   }
 
-  async until(what: string, done: () => boolean): Promise<void> {
-    const deadline = Date.now() + 5000
+  async until(what: string, done: () => boolean, timeout = 5000): Promise<void> {
+    const deadline = Date.now() + timeout
     while (!done()) {
       const left = deadline - Date.now()
       if (left <= 0) throw new Error(`${this.label}: timed out waiting for ${what}`)
@@ -331,3 +333,38 @@ test('two scripted clients play a full match, reconnect, and rematch', async () 
 
   host.drop()
 }, 60_000)
+
+test('a turn that runs out of time passes to the other player', async () => {
+  const code = randomCode()
+  const host = new Client('Will', code, 'host-timer-0001').connect(true)
+  await host.until('host seat', () => host.view?.you === 'host')
+  expect(host.view.settings.turnSeconds).toBe(DEFAULT_TURN_SECONDS)
+  const guest = new Client('Lenox', code, 'guest-timer-0001').connect()
+  await guest.until('guest seat', () => guest.view?.you === 'guest')
+  host.send({ type: 'configure', settings: { turnSeconds: 15 } })
+  await guest.until('timer setting', () => guest.view.settings.turnSeconds === 15)
+  host.send({ type: 'start' })
+  await guest.until('deal', () => guest.view.phase === 'playing')
+
+  const first = guest.game.turn
+  const allowed = guest.game.deadline! - guest.view.now
+  expect(allowed).toBeGreaterThan(15_000)
+  expect(allowed).toBeLessThanOrEqual(15_000 + REVEAL_GRACE_MS)
+  const startedAt = Date.now()
+  await guest.until('the turn to pass', () => guest.game.turn !== first, allowed + 5000)
+  expect(Date.now() - startedAt).toBeGreaterThanOrEqual(allowed - 1000)
+  expect(guest.game).toMatchObject({ turn: otherSeat(first), step: 'ask', question: null, timeouts: 1 })
+  expect(guest.game.deadline! - guest.view.now).toBe(15_000)
+  log(`  ${first} let the clock run out after ${Math.round((Date.now() - startedAt) / 1000)}s: turn passed`)
+
+  // The player who ran out cannot ask any more; the other one can.
+  const [late, next] = first === 'host' ? [host, guest] : [guest, host]
+  late.errors = []
+  late.send({ type: 'ask', text: 'too late' })
+  await late.until('refusal', () => late.errors.length === 1)
+  expect(late.errors).toEqual(['not_your_turn'])
+  next.send({ type: 'ask', text: 'in time' })
+  await late.until('question', () => late.game.step === 'answer')
+  host.send({ type: 'leave' })
+  guest.drop()
+}, 40_000)
