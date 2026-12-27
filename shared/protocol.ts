@@ -173,8 +173,9 @@ export const CLOSE_UPDATE_REQUIRED = 4010
  * MIN_CLIENT_VERSION once the server stops accepting those clients (an open tab or an installed
  * app can be older than the server). A client that sends no `v` predates the check.
  */
-export const PROTOCOL_VERSION = 1
-export const MIN_CLIENT_VERSION = 1
+// 2: the turn timer. A version 1 client shows no clock and cannot change the setting.
+export const PROTOCOL_VERSION = 2
+export const MIN_CLIENT_VERSION = 2
 export function isSupportedClient(v: string | null): boolean {
   if (v === null) return true
   const n = Number(v)

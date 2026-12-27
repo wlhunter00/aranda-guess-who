@@ -82,7 +82,7 @@ export function Game({ view, game, link, send, onLeave }: Props) {
   }, [])
 
   // The server's deadline, moved onto this device's clock.
-  const endsAt = useMemo(() => (game.deadline === null ? null : Date.now() + game.deadline - view.now), [game.deadline, view.now])
+  const endsAt = useMemo(() => (game.deadline == null ? null : Date.now() + game.deadline - view.now), [game.deadline, view.now])
   const timeouts = useRef(game.timeouts)
   const [timeUp, setTimeUp] = useState<{ id: string; mine: boolean } | null>(null)
   useEffect(() => {

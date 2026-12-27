@@ -129,6 +129,8 @@ export class Lobby extends Server<Env> {
     if (stillHere || !this.lobby.players[seat]?.connected) return
     const next = structuredClone(this.lobby)
     setConnected(next, seat, false)
+    // nobody left at the table: the clock stops now, so time away is not taken off the step
+    if (![...this.getConnections()].some((other) => other.id !== conn.id)) pauseClock(next)
     await this.commit(next)
   }
 
