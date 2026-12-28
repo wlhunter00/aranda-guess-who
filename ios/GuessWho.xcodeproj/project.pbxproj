@@ -1,0 +1,604 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		19F372A8872BCB6FDC81D355 /* cards in Resources */ = {isa = PBXBuildFile; fileRef = 57B267D5B593174D00840400 /* cards */; };
+		4BDCE8CDF5630CC5F96AE43B /* LobbyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD5E97215BD6C55FF1746BA /* LobbyStore.swift */; };
+		6B1DB3F8650FD981D6864AF0 /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCCFE67A9CB3844047E177C /* Cards.swift */; };
+		6BCD0F771FF896DC3C0C45F7 /* LobbyConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9F7F9864823CE3AB4CEF4C /* LobbyConnection.swift */; };
+		7916B82A67098E3E106BD251 /* LobbyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37A3CC9BFD069DFE795CE726 /* LobbyConfig.swift */; };
+		DB40B95341A7DC388889508D /* LobbyProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC7D9B8F090327C30DE1E60 /* LobbyProtocol.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1E15EFBE63664AFC5596CF13 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FA6B1EB38B320AB337285368 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 83A7B066D1843C2C782A7B17;
+			remoteInfo = GuessWho;
+		};
+		DE8C041E82CB18F0F21823F7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FA6B1EB38B320AB337285368 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 83A7B066D1843C2C782A7B17;
+			remoteInfo = GuessWho;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		37A3CC9BFD069DFE795CE726 /* LobbyConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LobbyConfig.swift; sourceTree = "<group>"; };
+		4FC7D9B8F090327C30DE1E60 /* LobbyProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LobbyProtocol.swift; sourceTree = "<group>"; };
+		57B267D5B593174D00840400 /* cards */ = {isa = PBXFileReference; lastKnownFileType = folder; name = cards; path = ../public/cards; sourceTree = SOURCE_ROOT; };
+		5DDD879F5827D77BD0D5C805 /* GuessWho.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GuessWho.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7FD5E97215BD6C55FF1746BA /* LobbyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LobbyStore.swift; sourceTree = "<group>"; };
+		ABCCFE67A9CB3844047E177C /* Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cards.swift; sourceTree = "<group>"; };
+		EADE26CF3C3B72D682369E75 /* GuessWhoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GuessWhoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAA16854796C456E67F77AEE /* GuessWhoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GuessWhoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FD9F7F9864823CE3AB4CEF4C /* LobbyConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LobbyConnection.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1916FD7D833ABAEF8DB5B190 /* GuessWho */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = GuessWho;
+			sourceTree = "<group>";
+		};
+		6A12F03D9EDB32DACA8694DD /* GuessWhoTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = GuessWhoTests;
+			sourceTree = "<group>";
+		};
+		E301BBF8639C3BCF49280BF1 /* GuessWhoUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = GuessWhoUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXGroup section */
+		0FE7FC937D4E4D7021B59438 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5DDD879F5827D77BD0D5C805 /* GuessWho.app */,
+				FAA16854796C456E67F77AEE /* GuessWhoTests.xctest */,
+				EADE26CF3C3B72D682369E75 /* GuessWhoUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		12246BCD5AD7F6EF06141784 /* Net */ = {
+			isa = PBXGroup;
+			children = (
+				37A3CC9BFD069DFE795CE726 /* LobbyConfig.swift */,
+				FD9F7F9864823CE3AB4CEF4C /* LobbyConnection.swift */,
+				7FD5E97215BD6C55FF1746BA /* LobbyStore.swift */,
+			);
+			path = Net;
+			sourceTree = "<group>";
+		};
+		1A99859C2B5A8F28C28E8F2B /* public */ = {
+			isa = PBXGroup;
+			children = (
+				57B267D5B593174D00840400 /* cards */,
+			);
+			path = public;
+			sourceTree = "<group>";
+		};
+		90F1E49F27BCEFC8C115E4FA /* GuessWho */ = {
+			isa = PBXGroup;
+			children = (
+				A112A102ACF7300B5D3946B2 /* Model */,
+				12246BCD5AD7F6EF06141784 /* Net */,
+			);
+			path = GuessWho;
+			sourceTree = "<group>";
+		};
+		A112A102ACF7300B5D3946B2 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				ABCCFE67A9CB3844047E177C /* Cards.swift */,
+				4FC7D9B8F090327C30DE1E60 /* LobbyProtocol.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		BF614793EF715D7613B6F15C /* aranda-guess-who */ = {
+			isa = PBXGroup;
+			children = (
+				1A99859C2B5A8F28C28E8F2B /* public */,
+			);
+			name = "aranda-guess-who";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		D153D768E1453FD9C4D9942D = {
+			isa = PBXGroup;
+			children = (
+				BF614793EF715D7613B6F15C /* aranda-guess-who */,
+				1916FD7D833ABAEF8DB5B190 /* GuessWho */,
+				90F1E49F27BCEFC8C115E4FA /* GuessWho */,
+				6A12F03D9EDB32DACA8694DD /* GuessWhoTests */,
+				E301BBF8639C3BCF49280BF1 /* GuessWhoUITests */,
+				0FE7FC937D4E4D7021B59438 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1F0514CAA00DB8948F082E28 /* GuessWhoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1CF4682E0046E1CEA316B8CF /* Build configuration list for PBXNativeTarget "GuessWhoUITests" */;
+			buildPhases = (
+				A320AE79879AC19AA8C7A33F /* Sources */,
+				D7729D301805ACFEF0AD9195 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1FAC5B7A8D10C7A801AD08DF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E301BBF8639C3BCF49280BF1 /* GuessWhoUITests */,
+			);
+			name = GuessWhoUITests;
+			packageProductDependencies = (
+			);
+			productName = GuessWhoUITests;
+			productReference = EADE26CF3C3B72D682369E75 /* GuessWhoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		53321B547F1C939BF80779D7 /* GuessWhoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A786D2346FECDEBD98D828AA /* Build configuration list for PBXNativeTarget "GuessWhoTests" */;
+			buildPhases = (
+				729B5F0A1CC5A8E2D0338A01 /* Sources */,
+				3C0840104EDB7BF89215DEF3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A86ED679E1A7D5D79F255671 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6A12F03D9EDB32DACA8694DD /* GuessWhoTests */,
+			);
+			name = GuessWhoTests;
+			packageProductDependencies = (
+			);
+			productName = GuessWhoTests;
+			productReference = FAA16854796C456E67F77AEE /* GuessWhoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		83A7B066D1843C2C782A7B17 /* GuessWho */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 37A412C29C92FA0768C79559 /* Build configuration list for PBXNativeTarget "GuessWho" */;
+			buildPhases = (
+				6D46FB0534C99402B6D57BC0 /* Sources */,
+				ACC061ABCD804A71E2F60B2E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				1916FD7D833ABAEF8DB5B190 /* GuessWho */,
+			);
+			name = GuessWho;
+			packageProductDependencies = (
+			);
+			productName = GuessWho;
+			productReference = 5DDD879F5827D77BD0D5C805 /* GuessWho.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FA6B1EB38B320AB337285368 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1F0514CAA00DB8948F082E28 = {
+						DevelopmentTeam = "";
+						TestTargetID = 83A7B066D1843C2C782A7B17;
+					};
+					53321B547F1C939BF80779D7 = {
+						DevelopmentTeam = "";
+					};
+					83A7B066D1843C2C782A7B17 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = E7F4D7FA6A4BBFE40CB925C0 /* Build configuration list for PBXProject "GuessWho" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D153D768E1453FD9C4D9942D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0FE7FC937D4E4D7021B59438 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				83A7B066D1843C2C782A7B17 /* GuessWho */,
+				53321B547F1C939BF80779D7 /* GuessWhoTests */,
+				1F0514CAA00DB8948F082E28 /* GuessWhoUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3C0840104EDB7BF89215DEF3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ACC061ABCD804A71E2F60B2E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				19F372A8872BCB6FDC81D355 /* cards in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7729D301805ACFEF0AD9195 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6D46FB0534C99402B6D57BC0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		729B5F0A1CC5A8E2D0338A01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A320AE79879AC19AA8C7A33F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B1DB3F8650FD981D6864AF0 /* Cards.swift in Sources */,
+				7916B82A67098E3E106BD251 /* LobbyConfig.swift in Sources */,
+				6BCD0F771FF896DC3C0C45F7 /* LobbyConnection.swift in Sources */,
+				DB40B95341A7DC388889508D /* LobbyProtocol.swift in Sources */,
+				4BDCE8CDF5630CC5F96AE43B /* LobbyStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1FAC5B7A8D10C7A801AD08DF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 83A7B066D1843C2C782A7B17 /* GuessWho */;
+			targetProxy = 1E15EFBE63664AFC5596CF13 /* PBXContainerItemProxy */;
+		};
+		A86ED679E1A7D5D79F255671 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 83A7B066D1843C2C782A7B17 /* GuessWho */;
+			targetProxy = DE8C041E82CB18F0F21823F7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0079AF7F8CCB6E6F17FE09D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3144EF8BFC1CE1A4576B24A4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		50794BC96052F64075779ED8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wlhunter00.GuessWhoUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GuessWho;
+			};
+			name = Release;
+		};
+		5DE7141A967D5E34E6FD1676 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Aranda Faces";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wlhunter00.arandafaces;
+				PRODUCT_NAME = GuessWho;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8FD0C49CF597CA82B5044424 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wlhunter00.GuessWhoTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GuessWho.app/GuessWho";
+			};
+			name = Debug;
+		};
+		91D3AB43FE4CC149F3B59A50 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Aranda Faces";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wlhunter00.arandafaces;
+				PRODUCT_NAME = GuessWho;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AD075721F12DD3E0C44E25C6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wlhunter00.GuessWhoUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GuessWho;
+			};
+			name = Debug;
+		};
+		C84254332D4164F2EFD05422 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wlhunter00.GuessWhoTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GuessWho.app/GuessWho";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1CF4682E0046E1CEA316B8CF /* Build configuration list for PBXNativeTarget "GuessWhoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD075721F12DD3E0C44E25C6 /* Debug */,
+				50794BC96052F64075779ED8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		37A412C29C92FA0768C79559 /* Build configuration list for PBXNativeTarget "GuessWho" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5DE7141A967D5E34E6FD1676 /* Debug */,
+				91D3AB43FE4CC149F3B59A50 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A786D2346FECDEBD98D828AA /* Build configuration list for PBXNativeTarget "GuessWhoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8FD0C49CF597CA82B5044424 /* Debug */,
+				C84254332D4164F2EFD05422 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E7F4D7FA6A4BBFE40CB925C0 /* Build configuration list for PBXProject "GuessWho" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0079AF7F8CCB6E6F17FE09D1 /* Debug */,
+				3144EF8BFC1CE1A4576B24A4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FA6B1EB38B320AB337285368 /* Project object */;
+}
